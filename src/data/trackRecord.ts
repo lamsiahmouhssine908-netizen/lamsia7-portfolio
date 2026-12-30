@@ -20,10 +20,50 @@ export const HERO_MASTER_POSTER = "/images/hero/hero-master-poster.webp";
 
 export const HERO_SEQUENCE_VIDEOS = [HERO_MASTER_VIDEO];
 
-export const HERO_SCENES = [
-  { id: "plaza", code: "01", label: "PLAZA", startNorm: 0, endNorm: 0.376 },
-  { id: "statue", code: "02", label: "STATUE", startNorm: 0.376, endNorm: 0.633 },
-  { id: "clouds", code: "03", label: "CLOUDS", startNorm: 0.633, endNorm: 1.0 },
+export interface HeroSceneBeat {
+  id: string;
+  code: string;
+  label: string;
+  startNorm: number;
+  endNorm: number;
+  focusNorm: number;
+  headline: string;
+  subline: string;
+  accentWord?: string;
+}
+
+export const HERO_SCENES: readonly HeroSceneBeat[] = [
+  {
+    id: "plaza",
+    code: "01",
+    label: "PLAZA",
+    startNorm: 0,
+    endNorm: 0.4,
+    focusNorm: 0,
+    headline: "MOUHSSINE LAMSIAH",
+    subline: "Casablanca",
+    accentWord: "LA32",
+  },
+  {
+    id: "statue",
+    code: "02",
+    label: "STATUE",
+    startNorm: 0.4,
+    endNorm: 0.75,
+    focusNorm: 0.62,
+    headline: "CREATIVE STRATEGIST",
+    subline: "Designer · Creative Developer",
+  },
+  {
+    id: "clouds",
+    code: "03",
+    label: "CLOUDS",
+    startNorm: 0.75,
+    endNorm: 1.0,
+    focusNorm: 0.9,
+    headline: "IDEAS THAT MOVE PEOPLE",
+    subline: "Casablanca — Edition 2026",
+  },
 ] as const;
 
 export const HERO_EDITORIAL_FALLBACKS = [

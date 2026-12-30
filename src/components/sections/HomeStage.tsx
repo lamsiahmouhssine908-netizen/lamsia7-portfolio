@@ -8,7 +8,6 @@ import {
   TRACK_RECORD_MOMENTS,
 } from "@/data/trackRecord";
 import { CollectibleVideoCard } from "./CollectibleVideoCard";
-import { CharReveal } from "@/components/ui/CharReveal";
 import {
   isAssetFailed,
   resolveCachedUrl,
@@ -32,12 +31,6 @@ const TIMECODE_TICKS = [
   "00:12",
 ];
 
-const HERO_LEFT_COPY =
-  "Art Direction, 35mm Cinema & Interactive Systems crafted from Casablanca — bridging strategy, motion, and 60fps code.";
-
-const HERO_RIGHT_COPY =
-  "From Ben M'Sick & L'uZine to agency campaigns. Every frame carries intention, grit, and a story beyond the screen.";
-
 // Desktop HomeStage scroll phase allocation (across 970vh scrollable runway)
 const HERO_SCRUB_END = 0.34;
 const WIPE_START = 0.34;
@@ -45,16 +38,35 @@ const WIPE_LEN = 0.14; // 0.34 -> 0.48
 const RAIL_START = 0.45;
 const RAIL_LEN = 0.55; // 0.45 -> 1.00
 
-function formatFilmTimecode(seconds: number): string {
-  const safe = Math.max(0, seconds);
-  const wholeSec = Math.floor(safe);
-  const mins = Math.floor(wholeSec / 60);
-  const secs = wholeSec % 60;
-  const frames = Math.min(23, Math.floor((safe - wholeSec) * 24));
-  return `${String(mins).padStart(2, "0")}:${String(secs).padStart(
-    2,
-    "0"
-  )}:${String(frames).padStart(2, "0")}`;
+function smoothstep(edge0: number, edge1: number, x: number): number {
+  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
+  return t * t * (3 - 2 * t);
+}
+
+function computeBeatMotion(
+  norm: number,
+  index: number
+): { opacity: number; y: number } {
+  if (index === 0) {
+    const out = smoothstep(0.25, 0.37, norm);
+    return {
+      opacity: 1 - out,
+      y: -out * 28 - Math.min(norm, 0.25) * 18,
+    };
+  }
+  if (index === 1) {
+    const enter = smoothstep(0.4, 0.48, norm);
+    const exit = smoothstep(0.67, 0.74, norm);
+    return {
+      opacity: enter * (1 - exit),
+      y: (1 - enter) * 32 - exit * 26,
+    };
+  }
+  const enter = smoothstep(0.76, 0.85, norm);
+  return {
+    opacity: enter,
+    y: (1 - enter) * 32,
+  };
 }
 
 function resolveSceneIndex(norm: number): number {
@@ -73,12 +85,11 @@ export function HomeStage() {
   const heroTrackRef = useRef<HTMLDivElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const rulerRef = useRef<HTMLDivElement>(null);
-  const mascotCardRef = useRef<HTMLDivElement>(null);
-  const mascotTiltRef = useRef<HTMLDivElement>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const dotFillRefs = useRef<(HTMLSpanElement | null)[]>([]);
-  const timecodeRef = useRef<HTMLSpanElement | null>(null);
+  const beatRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const scrollCueRef = useRef<HTMLDivElement | null>(null);
 
   const displayScrubRef = useRef(0);
   const activeSceneRef = useRef(0);
@@ -87,7 +98,6 @@ export function HomeStage() {
 
   const [activeSceneIdx, setActiveSceneIdx] = useState(0);
   const [videoMissing, setVideoMissing] = useState(!masterVideoUrl);
-  const [mascotImgMissing, setMascotImgMissing] = useState(false);
   const [openCardId, setOpenCardId] = useState<string | null>(null);
 
   // Bind seamless master Hero MP4 (upgrades cleanly to in-memory Blob URL when cached)
@@ -160,10 +170,10 @@ export function HomeStage() {
     setVideoMissing(true);
   }, []);
 
-  // Jump cleanly to any of the 3 scenes when clicking its progress segment
+  // Jump cleanly to any of the 3 scenes when clicking its hairline indicator
   const scrollToScene = useCallback((sceneIdx: number) => {
     const scene = HERO_SCENES[sceneIdx] ?? HERO_SCENES[0];
-    const targetNorm = sceneIdx === 0 ? 0 : Math.min(0.98, scene.startNorm + 0.03);
+    const targetNorm = scene.focusNorm;
 
     const isMobile =
       window.innerWidth <= 767 ||
@@ -194,32 +204,6 @@ export function HomeStage() {
       behavior: "smooth",
     });
   }, []);
-
-  const handleMascotPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    const el = mascotTiltRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    const rx = (0.5 - ny) * 22;
-    const ry = (nx - 0.5) * 26;
-
-    el.style.setProperty("--m-rx", `${rx.toFixed(2)}deg`);
-    el.style.setProperty("--m-ry", `${ry.toFixed(2)}deg`);
-    el.style.setProperty("--m-tz", "18px");
-    el.style.setProperty("--m-mx", `${(nx * 100).toFixed(1)}%`);
-    el.style.setProperty("--m-my", `${(ny * 100).toFixed(1)}%`);
-    el.style.setProperty("--m-hover", "1");
-  };
-
-  const handleMascotPointerLeave = () => {
-    const el = mascotTiltRef.current;
-    if (!el) return;
-    el.style.setProperty("--m-rx", "0deg");
-    el.style.setProperty("--m-ry", "0deg");
-    el.style.setProperty("--m-tz", "0px");
-    el.style.setProperty("--m-hover", "0");
-  };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -272,13 +256,6 @@ export function HomeStage() {
 
         if (rect.top <= 0 && rect.bottom > window.innerHeight * 0.4) {
           setDocumentTheme(wipe > 0.45 ? "tone-dark" : "home");
-        }
-
-        if (mascotCardRef.current) {
-          const shiftX = wipe * 48;
-          const shiftY = wipe * -70;
-          const rot = -4 + wipe * 7;
-          mascotCardRef.current.style.transform = `translate3d(${shiftX}px, ${shiftY}px, 0) rotate(${rot}deg)`;
         }
 
         // Phase 3 (0.45 -> 1.00): Horizontal Track Record Rail & 24fps Timecode Ruler
@@ -349,19 +326,39 @@ export function HomeStage() {
         }
       }
 
-      // Sync 3 scene progress segments directly via CSS var (zero React re-renders)
+      // Sync 3 storytelling beats + hairline progress segments directly via CSS vars (zero React re-renders)
       for (let i = 0; i < HERO_SCENES.length; i++) {
         const fillEl = dotFillRefs.current[i];
-        if (!fillEl) continue;
-        const sc = HERO_SCENES[i];
-        const span = Math.max(0.001, sc.endNorm - sc.startNorm);
-        const localFill = Math.max(0, Math.min(1, (norm - sc.startNorm) / span));
-        fillEl.style.setProperty("--dot-fill", localFill.toFixed(3));
+        if (fillEl) {
+          const sc = HERO_SCENES[i];
+          const span = Math.max(0.001, sc.endNorm - sc.startNorm);
+          const localFill = Math.max(
+            0,
+            Math.min(1, (norm - sc.startNorm) / span)
+          );
+          fillEl.style.setProperty("--dot-fill", localFill.toFixed(3));
+        }
+
+        const beatEl = beatRefs.current[i];
+        if (beatEl) {
+          const motion = computeBeatMotion(norm, i);
+          beatEl.style.setProperty("--beat-o", motion.opacity.toFixed(4));
+          beatEl.style.setProperty("--beat-y", `${motion.y.toFixed(2)}px`);
+          beatEl.setAttribute(
+            "aria-hidden",
+            motion.opacity < 0.08 ? "true" : "false"
+          );
+        }
       }
 
-      // Update live 24fps film timecode readout directly via DOM ref
-      if (timecodeRef.current) {
-        timecodeRef.current.textContent = formatFilmTimecode(desiredTime);
+      // Gently dismiss the initial "Scroll" cue once the user begins scrubbing
+      if (scrollCueRef.current) {
+        const cueOpacity = 1 - smoothstep(0.02, 0.14, norm);
+        scrollCueRef.current.style.opacity = cueOpacity.toFixed(3);
+        scrollCueRef.current.style.transform = `translate3d(0, ${(
+          (1 - cueOpacity) *
+          8
+        ).toFixed(1)}px, 0)`;
       }
 
       // Only trigger React state when crossing a scene boundary
@@ -377,8 +374,6 @@ export function HomeStage() {
     rafId = requestAnimationFrame(update);
     return () => cancelAnimationFrame(rafId);
   }, []);
-
-  const currentScene = HERO_SCENES[activeSceneIdx] ?? HERO_SCENES[0];
 
   return (
     <section
@@ -475,36 +470,7 @@ export function HomeStage() {
         {/* LAYER A (FOREGROUND): SECTION 1 — SEAMLESS SCROLL-SCRUB VIDEO HERO */}
         <div ref={heroTrackRef} className="l7-hero-mobile-track">
           <div data-section="hero-editorial" className="l7-hero-window">
-            <div className="l7-hero-window__content flex min-h-[100svh] flex-col justify-between">
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-[1] flex flex-col justify-center overflow-hidden opacity-25"
-                style={{ mixBlendMode: "soft-light", filter: "blur(1px)" }}
-              >
-                <div
-                  className="flex whitespace-nowrap"
-                  style={{ animation: "bg-marquee-left 90s linear infinite" }}
-                >
-                  <span className="display pr-16 text-[36vh] leading-[0.82] text-[var(--color-obsidian)]">
-                    LAMSIA7 · LAMSIA7 · LAMSIA7 · LAMSIA7 ·
-                  </span>
-                  <span className="display pr-16 text-[36vh] leading-[0.82] text-[var(--color-obsidian)]">
-                    LAMSIA7 · LAMSIA7 · LAMSIA7 · LAMSIA7 ·
-                  </span>
-                </div>
-                <div
-                  className="flex whitespace-nowrap"
-                  style={{ animation: "bg-marquee-right 90s linear infinite" }}
-                >
-                  <span className="display pr-16 text-[36vh] leading-[0.82] text-[var(--color-obsidian)]">
-                    CASABLANCA · EDITION 2026 · CASABLANCA ·
-                  </span>
-                  <span className="display pr-16 text-[36vh] leading-[0.82] text-[var(--color-obsidian)]">
-                    CASABLANCA · EDITION 2026 · CASABLANCA ·
-                  </span>
-                </div>
-              </div>
-
+            <div className="l7-hero-window__content flex min-h-[100svh] flex-col justify-between bg-[var(--color-obsidian)]">
               <div
                 data-revealed={heroRevealing}
                 className="l7-hero-media-settle absolute inset-0 z-[10] overflow-hidden"
@@ -550,161 +516,108 @@ export function HomeStage() {
                           />
                         );
                       })}
-                      <div
-                        aria-hidden="true"
-                        className="pointer-events-none absolute inset-0 z-[2]"
-                        style={{
-                          background:
-                            "linear-gradient(180deg, rgba(17,18,22,0.56) 0%, rgba(17,18,22,0.16) 42%, rgba(17,18,22,0.78) 100%)",
-                        }}
-                      />
                     </div>
                   )}
 
+                  {/* Subtle top header legibility veil + lower-third editorial gradient */}
                   <div
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 z-[3]"
                     style={{
-                      background: videoMissing
-                        ? "radial-gradient(ellipse 75% 60% at 50% 88%, rgba(10,10,13,0.45) 0%, rgba(10,10,13,0) 75%)"
-                        : "linear-gradient(180deg, rgba(248,247,243,0.34) 0%, rgba(17,18,22,0) 24%, rgba(17,18,22,0.12) 66%, rgba(17,18,22,0.76) 100%)",
+                      background:
+                        "linear-gradient(180deg, rgba(10,10,13,0.34) 0%, rgba(10,10,13,0) 22%, rgba(10,10,13,0) 54%, rgba(10,10,13,0.58) 78%, rgba(10,10,13,0.86) 100%)",
                     }}
                   />
                 </div>
               </div>
 
-              <div className="page-gutter relative z-[30] mt-auto flex flex-col justify-between gap-6 pb-8 pt-28 md:flex-row md:items-end md:gap-8 md:pb-12">
-                <div className="flex max-w-[27ch] flex-col gap-5">
-                  <div
-                    ref={mascotCardRef}
-                    data-hero-card
-                    className="l7-mascot-tilt-outer w-[138px] md:w-[185px]"
-                    style={{ transform: "rotate(-4deg)" }}
-                  >
-                    <div className="l7-card-float">
+              {/* Scroll-Synced Editorial Storytelling Overlay */}
+              <div
+                data-revealed={heroRevealing}
+                className="l7-hero-story-stage page-gutter relative z-[30] mt-auto flex flex-col justify-between gap-7 pb-12 pt-28 md:flex-row md:items-end md:gap-12 md:pb-12"
+              >
+                <div className="grid max-w-[820px] flex-1">
+                  {HERO_SCENES.map((scene, idx) => {
+                    const HeadingTag = idx === 0 ? "h1" : "p";
+                    return (
                       <div
-                        ref={mascotTiltRef}
-                        data-cursor="EXPLORE"
-                        onPointerMove={handleMascotPointerMove}
-                        onPointerLeave={handleMascotPointerLeave}
-                        className="l7-mascot-tilt-inner overflow-hidden rounded-[10px] border border-white/25 bg-[var(--color-obsidian)] p-2.5 shadow-[0_24px_60px_rgba(0,0,0,0.45)]"
+                        key={scene.id}
+                        ref={(el) => {
+                          beatRefs.current[idx] = el;
+                        }}
+                        data-hero-beat={scene.id}
+                        aria-hidden={idx !== 0}
+                        className="l7-hero-beat col-start-1 row-start-1 self-end"
+                        style={
+                          {
+                            "--beat-o": idx === 0 ? "1" : "0",
+                            "--beat-y": idx === 0 ? "0px" : "32px",
+                          } as React.CSSProperties
+                        }
                       >
-                        <div className="relative flex aspect-[4/5] w-full items-center justify-center overflow-hidden rounded-[6px] bg-[#16171d]">
-                          {!mascotImgMissing ? (
-                            <img
-                              src={resolveCachedUrl("/brand/mascot-sticker.png")}
-                              alt="LAMSIA7 Mascot Edition 2026"
-                              onError={() => setMascotImgMissing(true)}
-                              className="h-full w-full object-contain p-2"
-                            />
+                        <HeadingTag className="display text-[clamp(42px,6.8vw,94px)] leading-[0.94] tracking-[-0.015em] text-[var(--color-cotton)] drop-shadow-[0_2px_20px_rgba(0,0,0,0.45)]">
+                          {scene.headline}
+                        </HeadingTag>
+                        <p className="l7-hero-beat__sub mt-3 text-[15px] font-medium tracking-[0.01em] text-[var(--color-cotton)]/86 drop-shadow-[0_1px_12px_rgba(0,0,0,0.55)] md:mt-3.5 md:text-[18px]">
+                          {scene.accentWord ? (
+                            <>
+                              <span className="font-semibold text-[var(--color-red-bright)]">
+                                {scene.accentWord}
+                              </span>
+                              <span className="mx-2 text-white/40">—</span>
+                              <span>{scene.subline}</span>
+                            </>
                           ) : (
-                            <div className="flex flex-col items-center justify-center p-3 text-center">
-                              <span className="display text-4xl text-[var(--color-cotton)]">
-                                L
-                                <span className="text-[var(--color-red-pantone)]">
-                                  7
-                                </span>
-                              </span>
-                              <span className="eyebrow mt-2 text-[9px] text-white/50">
-                                EDITION 2026
-                              </span>
-                            </div>
+                            scene.subline
                           )}
-                          <span className="absolute right-2 top-2 rounded-full bg-[var(--color-red-pantone)] px-2 py-0.5 font-mono text-[9px] font-medium text-[var(--color-cotton)]">
-                            #01
-                          </span>
-                          <div className="l7-mascot-glare" aria-hidden="true" />
-                        </div>
-                        <div className="mt-2 flex items-center justify-between px-1 font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--color-cotton)]/75">
-                          <span>LAMSIA7</span>
-                          <span>CASA · MA</span>
-                        </div>
+                        </p>
                       </div>
-                    </div>
-                  </div>
-
-                  <CharReveal
-                    text={HERO_LEFT_COPY}
-                    revealed={heroRevealing}
-                    baseDelayMs={120}
-                    staggerMs={14}
-                    className="text-[14px] leading-[1.5] text-[var(--color-cotton)] drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)]"
-                  />
+                    );
+                  })}
                 </div>
 
-                {/* Scroll-Scrub 3-Scene Timeline HUD (Desktop + Compact Mobile) */}
-                <div className="flex flex-col items-start gap-2 pb-1 text-[var(--color-cotton)] md:items-center">
-                  <div className="flex items-center gap-2">
+                {/* Minimal Scroll Cue + 3 Clickable Hairline Scene Indicators */}
+                <div className="flex shrink-0 flex-col items-start gap-2.5 md:items-end md:pb-1 md:pr-16">
+                  <div
+                    ref={scrollCueRef}
+                    className="flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.22em] text-white/80 drop-shadow-[0_1px_8px_rgba(0,0,0,0.6)]"
+                  >
+                    <span>Scroll</span>
+                    <span aria-hidden="true" className="l7-scroll-cue-bar" />
+                  </div>
+
+                  <div
+                    className="flex items-center gap-2"
+                    role="group"
+                    aria-label="Hero sequence scenes"
+                  >
                     {HERO_SCENES.map((scene, idx) => {
                       const isActive = activeSceneIdx === idx;
-                      const isPast = idx < activeSceneIdx;
                       return (
                         <button
                           key={scene.id}
                           type="button"
                           onClick={() => scrollToScene(idx)}
-                          aria-label={`Scroll to Hero Scene ${scene.code}: ${scene.label}`}
-                          className={`relative h-[4px] cursor-pointer overflow-hidden rounded-full bg-white/30 transition-all duration-300 ${
-                            isActive
-                              ? "w-14"
-                              : isPast
-                              ? "w-7 hover:bg-white/60"
-                              : "w-5 hover:bg-white/60"
-                          }`}
+                          aria-label={`Jump to ${scene.headline}`}
+                          aria-current={isActive ? "step" : undefined}
+                          className="group/tick flex cursor-pointer items-center py-2"
                         >
                           <span
-                            ref={(el) => {
-                              dotFillRefs.current[idx] = el;
-                            }}
-                            className="l7-hero-dot-fill"
-                          />
+                            className={`relative block h-[2px] overflow-hidden rounded-full bg-white/30 transition-[width,background-color] duration-300 group-hover/tick:bg-white/60 ${
+                              isActive ? "w-11" : "w-5"
+                            }`}
+                          >
+                            <span
+                              ref={(el) => {
+                                dotFillRefs.current[idx] = el;
+                              }}
+                              className="l7-hero-dot-fill"
+                            />
+                          </span>
                         </button>
                       );
                     })}
                   </div>
-                  <div className="flex items-center gap-2 text-white/80 drop-shadow-[0_1px_6px_rgba(0,0,0,0.65)]">
-                    <span className="eyebrow numeric text-[10px]">
-                      {currentScene.code} / 0{HERO_SCENES.length} ·{" "}
-                      {currentScene.label}
-                    </span>
-                    <span className="text-[10px] text-white/40">·</span>
-                    <span
-                      ref={timecodeRef}
-                      className="eyebrow numeric text-[10px] text-[var(--color-red-bright)]"
-                    >
-                      00:00:00
-                    </span>
-                    <span className="text-[10px] text-white/40">·</span>
-                    <span className="eyebrow text-[10px]">SCROLL ↓</span>
-                  </div>
-                </div>
-
-                <div className="hidden max-w-[26ch] flex-col items-start gap-4 md:flex md:items-end md:pb-8 md:pr-12 md:text-right">
-                  <svg
-                    viewBox="0 0 180 56"
-                    fill="none"
-                    xmlns="http://www.w3.org/2000/svg"
-                    className="h-11 w-auto"
-                    aria-label="Mouhssine Lamsiah Signature"
-                  >
-                    <path
-                      data-revealed={heroRevealing}
-                      className="l7-signature-gated"
-                      d="M12 44 C18 22, 26 10, 30 8 C26 24, 20 38, 18 44 C26 42, 38 38, 48 34 C54 24, 62 16, 68 16 C64 26, 60 36, 64 40 C70 42, 82 28, 92 20 C90 30, 88 38, 94 38 C102 38, 114 22, 126 18 C124 26, 122 34, 130 34 C140 34, 152 14, 168 10 C156 26, 146 40, 140 50"
-                      stroke="var(--color-red-pantone)"
-                      strokeWidth="3.2"
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
-                  </svg>
-
-                  <CharReveal
-                    text={HERO_RIGHT_COPY}
-                    revealed={heroRevealing}
-                    baseDelayMs={240}
-                    staggerMs={14}
-                    className="text-[14px] leading-[1.55] text-[var(--color-cotton)] drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)]"
-                  />
                 </div>
               </div>
             </div>
