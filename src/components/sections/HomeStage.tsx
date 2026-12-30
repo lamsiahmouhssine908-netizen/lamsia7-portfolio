@@ -5,9 +5,8 @@ import {
   HERO_EDITORIAL_FALLBACKS,
   HERO_MASTER_POSTER,
   HERO_SCENES,
-  TRACK_RECORD_MOMENTS,
 } from "@/data/trackRecord";
-import { CollectibleVideoCard } from "./CollectibleVideoCard";
+import { BRAND_SHOWCASE_GROUPS } from "@/data/brands";
 import {
   isAssetFailed,
   resolveCachedUrl,
@@ -16,27 +15,12 @@ import {
 import { setDocumentTheme, setRootCssVar } from "@/hooks/useScrollCssVars";
 import { useScrollVelocity } from "@/hooks/useScrollVelocity";
 
-const TIMECODE_TICKS = [
-  "00:00",
-  "00:01",
-  "00:02",
-  "00:03",
-  "00:04",
-  "00:05",
-  "00:06",
-  "00:07",
-  "00:08",
-  "00:09",
-  "00:10",
-  "00:12",
-];
-
-// Desktop HomeStage scroll phase allocation (across 970vh scrollable runway)
-const HERO_SCRUB_END = 0.34;
-const WIPE_START = 0.34;
-const WIPE_LEN = 0.14; // 0.34 -> 0.48
-const RAIL_START = 0.45;
-const RAIL_LEN = 0.55; // 0.45 -> 1.00
+// Desktop HomeStage scroll phase allocation (across 720vh scrollable runway)
+const HERO_SCRUB_END = 0.36;
+const WIPE_START = 0.36;
+const WIPE_LEN = 0.1; // 0.36 -> 0.46
+const BRANDS_START = 0.46;
+const BRANDS_LEN = 0.54; // 0.46 -> 1.00
 
 function smoothstep(edge0: number, edge1: number, x: number): number {
   const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
@@ -83,8 +67,8 @@ export function HomeStage() {
 
   const stageRef = useRef<HTMLElement>(null);
   const heroTrackRef = useRef<HTMLDivElement>(null);
-  const railRef = useRef<HTMLDivElement>(null);
-  const rulerRef = useRef<HTMLDivElement>(null);
+  const brandsRef = useRef<HTMLDivElement>(null);
+  const brandsProgressRef = useRef<HTMLSpanElement | null>(null);
 
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const dotFillRefs = useRef<(HTMLSpanElement | null)[]>([]);
@@ -93,12 +77,15 @@ export function HomeStage() {
 
   const displayScrubRef = useRef(0);
   const activeSceneRef = useRef(0);
+  const activeBrandRef = useRef(0);
+  const hasBrandSwitchedRef = useRef(false);
+  const touchStartXRef = useRef<number | null>(null);
   const videoDurationRef = useRef(10.458);
   const pendingRestoreTimeRef = useRef<number | null>(null);
 
   const [activeSceneIdx, setActiveSceneIdx] = useState(0);
+  const [activeBrandIdx, setActiveBrandIdx] = useState(0);
   const [videoMissing, setVideoMissing] = useState(!masterVideoUrl);
-  const [openCardId, setOpenCardId] = useState<string | null>(null);
 
   // Bind seamless master Hero MP4 (upgrades cleanly to in-memory Blob URL when cached)
   useEffect(() => {
@@ -170,7 +157,7 @@ export function HomeStage() {
     setVideoMissing(true);
   }, []);
 
-  // Jump cleanly to any of the 3 scenes when clicking its hairline indicator
+  // Jump cleanly to any of the 3 Hero scenes when clicking its hairline indicator
   const scrollToScene = useCallback((sceneIdx: number) => {
     const scene = HERO_SCENES[sceneIdx] ?? HERO_SCENES[0];
     const targetNorm = scene.focusNorm;
@@ -205,22 +192,52 @@ export function HomeStage() {
     });
   }, []);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenCardId(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+  // Jump cleanly to any of the 4 Brand groups (scroll-synced on desktop, instant on mobile)
+  const selectBrandGroup = useCallback((groupIdx: number) => {
+    const total = BRAND_SHOWCASE_GROUPS.length;
+    const clamped = Math.max(0, Math.min(total - 1, groupIdx));
+
+    const isMobile =
+      window.innerWidth <= 767 ||
+      (window.innerWidth <= 900 &&
+        window.matchMedia("(pointer: coarse)").matches);
+
+    if (isMobile) {
+      hasBrandSwitchedRef.current = true;
+      activeBrandRef.current = clamped;
+      setActiveBrandIdx(clamped);
+      return;
+    }
+
+    const stage = stageRef.current;
+    if (!stage) return;
+    const stageTop = stage.getBoundingClientRect().top + window.scrollY;
+    const scrollable = Math.max(1, stage.offsetHeight - window.innerHeight);
+    const groupProgress = BRANDS_START + ((clamped + 0.35) / total) * BRANDS_LEN;
+    window.scrollTo({
+      top: Math.round(stageTop + scrollable * groupProgress),
+      behavior: "smooth",
+    });
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = openCardId ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [openCardId]);
+  const handleBrandsTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    touchStartXRef.current = e.touches[0]?.clientX ?? null;
+  };
 
-  // Master 60fps RAF loop: Pure Scroll-Scrub Hero + Diagonal Wipe + Track Record Rail
+  const handleBrandsTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (touchStartXRef.current === null) return;
+    const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
+    const dx = endX - touchStartXRef.current;
+    touchStartXRef.current = null;
+    if (Math.abs(dx) < 42) return;
+    if (dx < 0 && activeBrandIdx < BRAND_SHOWCASE_GROUPS.length - 1) {
+      selectBrandGroup(activeBrandIdx + 1);
+    } else if (dx > 0 && activeBrandIdx > 0) {
+      selectBrandGroup(activeBrandIdx - 1);
+    }
+  };
+
+  // Master 60fps RAF loop: Scroll-Scrub Hero + Diagonal Wipe + Scroll-Stepped Brands Stage
   useEffect(() => {
     let rafId = 0;
     let lastNow = performance.now();
@@ -244,10 +261,10 @@ export function HomeStage() {
         const scrollable = Math.max(1, stage.offsetHeight - window.innerHeight);
         const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
 
-        // Phase 1 (0.00 -> 0.34): Pure Scroll-Scrub across the entire seamless Hero film
+        // Phase 1 (0.00 -> 0.36): Pure Scroll-Scrub across the seamless Hero film
         rawHeroScrub = Math.max(0, Math.min(1, progress / HERO_SCRUB_END));
 
-        // Phase 2 (0.34 -> 0.48): Counter-Rotated Diagonal Wipe reveals obsidian Track Record
+        // Phase 2 (0.36 -> 0.46): Counter-Rotated Diagonal Wipe reveals warm cotton Brands stage
         const wipe = Math.max(
           0,
           Math.min(1, (progress - WIPE_START) / WIPE_LEN)
@@ -255,30 +272,38 @@ export function HomeStage() {
         setRootCssVar("--wipe", wipe.toFixed(4));
 
         if (rect.top <= 0 && rect.bottom > window.innerHeight * 0.4) {
-          setDocumentTheme(wipe > 0.45 ? "tone-dark" : "home");
+          setDocumentTheme(wipe > 0.45 ? "tone-light" : "home");
         }
 
-        // Phase 3 (0.45 -> 1.00): Horizontal Track Record Rail & 24fps Timecode Ruler
-        const railProgress = Math.max(
+        // Phase 3 (0.46 -> 1.00): Sequential 4-Group Brand Reveal
+        const brandsProgress = Math.max(
           0,
-          Math.min(1, (progress - RAIL_START) / RAIL_LEN)
+          Math.min(1, (progress - BRANDS_START) / BRANDS_LEN)
         );
 
-        if (railRef.current) {
-          const maxShift = Math.max(
-            0,
-            railRef.current.scrollWidth - window.innerWidth + 140
+        if (brandsProgressRef.current) {
+          const minFill = 1 / BRAND_SHOWCASE_GROUPS.length;
+          const visualFill = minFill + brandsProgress * (1 - minFill);
+          brandsProgressRef.current.style.setProperty(
+            "--brands-p",
+            visualFill.toFixed(4)
           );
-          railRef.current.style.transform = `translate3d(${-railProgress * maxShift}px, 0, 0)`;
         }
 
-        if (rulerRef.current) {
-          const rulerShift = railProgress * window.innerWidth * 1.45;
-          rulerRef.current.style.transform = `translate3d(${-rulerShift}px, 0, 0)`;
+        const nextGroup = Math.min(
+          BRAND_SHOWCASE_GROUPS.length - 1,
+          Math.floor(brandsProgress * BRAND_SHOWCASE_GROUPS.length)
+        );
+        if (nextGroup !== activeBrandRef.current) {
+          hasBrandSwitchedRef.current = true;
+          activeBrandRef.current = nextGroup;
+          setActiveBrandIdx(nextGroup);
         }
       } else if (isMobile) {
         setRootCssVar("--wipe", 0);
         const track = heroTrackRef.current;
+        const brandsEl = brandsRef.current;
+
         if (track) {
           const tRect = track.getBoundingClientRect();
           const tScrollable = Math.max(
@@ -286,6 +311,21 @@ export function HomeStage() {
             track.offsetHeight - window.innerHeight
           );
           rawHeroScrub = Math.max(0, Math.min(1, -tRect.top / tScrollable));
+
+          if (
+            tRect.top <= window.innerHeight * 0.5 &&
+            tRect.bottom > window.innerHeight * 0.45
+          ) {
+            setDocumentTheme("home");
+          } else if (brandsEl) {
+            const bRect = brandsEl.getBoundingClientRect();
+            if (
+              bRect.top <= window.innerHeight * 0.45 &&
+              bRect.bottom > window.innerHeight * 0.4
+            ) {
+              setDocumentTheme("tone-light");
+            }
+          }
         }
       }
 
@@ -326,7 +366,7 @@ export function HomeStage() {
         }
       }
 
-      // Sync 3 storytelling beats + hairline progress segments directly via CSS vars (zero React re-renders)
+      // Sync 3 storytelling beats + hairline progress segments directly via CSS vars
       for (let i = 0; i < HERO_SCENES.length; i++) {
         const fillEl = dotFillRefs.current[i];
         if (fillEl) {
@@ -375,6 +415,10 @@ export function HomeStage() {
     return () => cancelAnimationFrame(rafId);
   }, []);
 
+  const currentBrandGroup =
+    BRAND_SHOWCASE_GROUPS[activeBrandIdx] ?? BRAND_SHOWCASE_GROUPS[0];
+  const animateLogos = hasBrandSwitchedRef.current;
+
   return (
     <section
       id="top"
@@ -383,86 +427,158 @@ export function HomeStage() {
       className="l7-home-stage"
     >
       <div className="l7-pin-pane">
-        {/* LAYER B (UNDERLAY): SECTION 2 — TRACK RECORD & TIMECODE */}
+        {/* LAYER B (UNDERLAY): SECTION 2 — BRANDS I'VE WORKED WITH (4 SCROLL-STEPPED GROUPS) */}
         <div
-          id="track-record"
-          className="relative flex min-h-[100svh] w-full flex-col justify-center overflow-hidden bg-[var(--color-obsidian)] py-20 md:absolute md:inset-0 md:py-0"
+          id="brands"
+          ref={brandsRef}
+          data-section="brands-stage"
+          onTouchStart={handleBrandsTouchStart}
+          onTouchEnd={handleBrandsTouchEnd}
+          className="relative flex min-h-[100svh] w-full flex-col justify-between overflow-hidden bg-[var(--color-cotton)] text-[var(--color-obsidian)] md:absolute md:inset-0"
         >
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0"
-            style={{
-              background:
-                "radial-gradient(ellipse 68% 55% at 50% 48%, rgba(140, 22, 22, 0.24) 0%, rgba(17, 18, 22, 0) 72%)",
-            }}
-          />
+          {/* Top Editorial Title Row */}
+          <div className="page-gutter pt-28 md:pt-32">
+            <div className="flex flex-col gap-3 border-b border-[#111216]/12 pb-5 md:flex-row md:items-baseline md:justify-between md:pb-6">
+              <h2 className="display text-[clamp(36px,5.4vw,72px)] leading-[0.94] tracking-[-0.015em] text-[var(--color-obsidian)]">
+                BRANDS I&apos;VE WORKED WITH
+              </h2>
 
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[6] grid place-items-center px-6 text-center"
-          >
-            <h2
-              className="display display-xl select-none bg-clip-text text-transparent"
-              style={{
-                backgroundImage:
-                  "linear-gradient(180deg, rgba(217,38,38,0.34) 0%, rgba(140,22,22,0.12) 100%)",
-              }}
-            >
-              TRACK RECORD
-            </h2>
+              <p className="flex items-baseline gap-2 text-[13px] font-medium tracking-[0.04em] text-[#111216]/60 md:text-[14px]">
+                <span className="numeric font-semibold text-[var(--color-red-pantone)]">
+                  {currentBrandGroup.index}
+                </span>
+                <span className="numeric text-[#111216]/30">
+                  / 0{BRAND_SHOWCASE_GROUPS.length}
+                </span>
+                <span className="text-[#111216]/25">—</span>
+                <span className="text-[var(--color-obsidian)]">
+                  {currentBrandGroup.title}
+                </span>
+              </p>
+            </div>
           </div>
 
-          <div
-            ref={rulerRef}
-            data-l7-timecode
-            aria-hidden="true"
-            className="l7-timecode-ruler l7-timecode-mask pointer-events-none absolute inset-y-0 left-0 z-[7] flex items-end pb-4"
-            style={{ width: "260vw", willChange: "transform" }}
-          >
-            <div className="flex h-full w-full items-stretch">
-              {TIMECODE_TICKS.map((tc) => (
+          {/* Center Monochrome Logo Gallery (One Clean Group of 5 at a Time) */}
+          <div className="page-gutter flex flex-1 flex-col justify-center gap-10 py-10 md:gap-16 md:py-8">
+            <p
+              key={`${currentBrandGroup.id}-caption`}
+              className={`max-w-[54ch] text-[15px] leading-[1.55] text-[#111216]/60 md:text-[18px] ${
+                animateLogos ? "l7-brand-logo-enter" : ""
+              }`}
+            >
+              {currentBrandGroup.caption}
+            </p>
+
+            <div
+              key={currentBrandGroup.id}
+              data-brands-group={currentBrandGroup.id}
+              className="grid grid-cols-2 items-center justify-items-center gap-x-8 gap-y-12 sm:grid-cols-3 md:grid-cols-5 md:gap-x-10"
+            >
+              {currentBrandGroup.brands.map((brand, idx) => (
                 <div
-                  key={tc}
-                  className="relative flex h-full flex-1 flex-col justify-between border-l border-[rgba(248,247,243,0.08)] px-3 pb-4 pt-40"
+                  key={brand.id}
+                  style={
+                    animateLogos
+                      ? { animationDelay: `${idx * 55}ms` }
+                      : undefined
+                  }
+                  className={`flex min-h-[76px] w-full items-center justify-center last:col-span-2 sm:last:col-span-1 md:min-h-[92px] ${
+                    animateLogos ? "l7-brand-logo-enter" : ""
+                  }`}
                 >
-                  <span className="eyebrow numeric text-[10px] text-[rgba(248,247,243,0.14)]">
-                    {tc}
-                  </span>
-                  <div className="flex items-center gap-2">
-                    <span className="h-[1px] w-4 bg-[var(--color-red-pantone)]/45" />
-                    <span className="eyebrow numeric text-[10px] text-[rgba(248,247,243,0.22)]">
-                      {tc}:24
-                    </span>
-                  </div>
+                  <img
+                    src={brand.logoSrc}
+                    alt={brand.name}
+                    title={brand.name}
+                    draggable={false}
+                    style={
+                      {
+                        "--logo-h": `${brand.displayHeight}px`,
+                      } as React.CSSProperties
+                    }
+                    className="l7-brand-logo-img w-auto max-w-[165px] select-none object-contain opacity-85 transition-[opacity,transform] duration-300 hover:scale-[1.04] hover:opacity-100 md:max-w-[205px]"
+                  />
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="page-gutter relative z-[16] mb-8 flex items-center justify-between md:pointer-events-none md:absolute md:inset-x-0 md:top-28 md:mb-0">
-            <span className="eyebrow text-[var(--color-red-pantone)]">
-              02 · TRACK RECORD &amp; AWARDS
-            </span>
-            <span className="eyebrow numeric hidden text-[var(--color-taupe)] md:inline">
-              SCROLL TO SCRUB · CLICK CARD TO PLAY
-            </span>
-          </div>
+          {/* Bottom Architectural Group Switcher & Progress Hairline */}
+          <div className="page-gutter pb-10 md:pb-12">
+            <div className="flex flex-col gap-5 border-t border-[#111216]/12 pt-5 md:flex-row md:items-center md:justify-between md:pr-16 md:pt-6">
+              <div
+                className="flex flex-wrap items-center gap-x-6 gap-y-3 md:gap-x-9"
+                role="tablist"
+                aria-label="Brand categories"
+              >
+                {BRAND_SHOWCASE_GROUPS.map((group, idx) => {
+                  const isActive = idx === activeBrandIdx;
+                  return (
+                    <button
+                      key={group.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={isActive}
+                      onClick={() => selectBrandGroup(idx)}
+                      className={`group/tab relative cursor-pointer pb-2 text-left text-[12px] font-semibold uppercase tracking-[0.14em] transition-colors duration-200 md:text-[13px] ${
+                        isActive
+                          ? "text-[var(--color-obsidian)]"
+                          : "text-[#111216]/38 hover:text-[#111216]/75"
+                      }`}
+                    >
+                      <span
+                        className={`numeric mr-1.5 ${
+                          isActive
+                            ? "text-[var(--color-red-pantone)]"
+                            : "text-[#111216]/30"
+                        }`}
+                      >
+                        {group.index}
+                      </span>
+                      <span>{group.shortLabel}</span>
+                      <span
+                        aria-hidden="true"
+                        className={`absolute inset-x-0 bottom-0 h-[2px] bg-[var(--color-red-pantone)] transition-transform duration-300 origin-left ${
+                          isActive ? "scale-x-100" : "scale-x-0"
+                        }`}
+                      />
+                    </button>
+                  );
+                })}
+              </div>
 
-          <div className="relative z-[15] flex items-center md:-mt-3">
-            <div
-              ref={railRef}
-              className="flex flex-col items-center gap-12 px-6 md:flex-row md:items-center md:gap-[clamp(64px,10vw,160px)] md:pl-[28vw] md:pr-[18vw]"
-              style={{ willChange: "transform" }}
-            >
-              {TRACK_RECORD_MOMENTS.map((moment) => (
-                <CollectibleVideoCard
-                  key={moment.id}
-                  moment={moment}
-                  isOpen={openCardId === moment.id}
-                  onOpen={() => setOpenCardId(moment.id)}
-                  onClose={() => setOpenCardId(null)}
-                />
-              ))}
+              {/* Desktop hairline scroll progress */}
+              <div
+                aria-hidden="true"
+                className="hidden items-center gap-3 md:flex"
+              >
+                <span className="relative block h-[2px] w-32 overflow-hidden bg-[#111216]/12">
+                  <span
+                    ref={brandsProgressRef}
+                    className="l7-brands-progress-fill"
+                  />
+                </span>
+              </div>
+
+              {/* Mobile prev/next plain-text steppers (left-aligned clear of SoundToggle) */}
+              <div className="flex items-center gap-8 pr-16 pt-1 md:hidden">
+                <button
+                  type="button"
+                  disabled={activeBrandIdx === 0}
+                  onClick={() => selectBrandGroup(activeBrandIdx - 1)}
+                  className="cursor-pointer text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-obsidian)] transition-opacity disabled:cursor-default disabled:opacity-25"
+                >
+                  ← Prev
+                </button>
+                <button
+                  type="button"
+                  disabled={activeBrandIdx === BRAND_SHOWCASE_GROUPS.length - 1}
+                  onClick={() => selectBrandGroup(activeBrandIdx + 1)}
+                  className="cursor-pointer text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-red-pantone)] transition-opacity disabled:cursor-default disabled:opacity-25"
+                >
+                  Next →
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -478,7 +594,7 @@ export function HomeStage() {
                 <div
                   className="relative h-full w-full"
                   style={{
-                    transform: "scale(calc(1 - var(--wipe, 0) * 0.06))",
+                    transform: "scale(calc(1 + var(--wipe, 0) * 0.04))",
                   }}
                 >
                   {!videoMissing ? (

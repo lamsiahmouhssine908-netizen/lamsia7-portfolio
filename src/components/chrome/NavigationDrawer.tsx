@@ -12,6 +12,7 @@ interface NavigationDrawerProps {
 
 const ROW_ONE = [
   { label: "HOME", href: "/" },
+  { label: "BRANDS", href: "/#brands" },
   { label: "TRACK RECORD", href: "/#track-record" },
   { label: "MANIFESTO", href: "/#manifesto" },
 ];

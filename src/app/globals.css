@@ -114,6 +114,10 @@
   color-scheme: light;
 }
 
+[data-theme="tone-light"] {
+  --wipe-duplicate-nav-color: var(--color-obsidian);
+}
+
 [data-theme="tone-dark"] {
   --light-wash-opacity: 0.12;
   --theme-bg: var(--color-obsidian);
@@ -502,12 +506,12 @@ html[data-footer-active="true"] [data-nav-wordmark] {
 }
 
 /* =========================================================
-   HOME STAGE, SCROLL-SCRUB HERO & CHAR REVEAL
+   HOME STAGE, SCROLL-SCRUB HERO, BRANDS & TRACK RECORD
    ========================================================= */
 .l7-home-stage {
   position: relative;
   width: 100%;
-  height: calc(150vh * var(--sig-n, 5) + 320vh);
+  height: 820vh;
 }
 
 .l7-pin-pane {
@@ -516,6 +520,47 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   width: 100%;
   height: 100svh;
   overflow: hidden;
+}
+
+.l7-track-section {
+  position: relative;
+  width: 100%;
+  height: calc(110vh * var(--sig-n, 5));
+  background-color: var(--color-obsidian);
+}
+
+.l7-track-sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+@keyframes l7-brand-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.l7-brand-logo-enter {
+  animation: l7-brand-enter 480ms var(--ease-reveal) both;
+}
+
+.l7-brand-logo-img {
+  height: var(--logo-h, 48px);
+}
+
+.l7-brands-progress-fill {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background-color: var(--color-red-pantone);
+  transform: scaleX(var(--brands-p, 0.25));
+  will-change: transform;
 }
 
 .l7-hero-mobile-track {
@@ -527,8 +572,8 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   inset: 0;
   z-index: 40;
   overflow: hidden;
-  background-color: var(--color-cotton);
-  transform-origin: 100vmax 100%;
+  background-color: var(--color-obsidian);
+  transform-origin: 0 100%;
   transform: translate3d(0, calc(var(--wipe, 0) * -1.2 * var(--wipe-pane)), 0)
     rotate(calc(var(--wipe, 0) * var(--wipe-angle, -8deg)));
   will-change: transform;
@@ -1392,7 +1437,7 @@ html[data-footer-active="true"] [data-nav-wordmark] {
     position: relative;
     width: 100%;
     height: 265svh;
-    background-color: var(--color-obsidian);
+    background-color: var(--color-cotton);
   }
 
   .l7-hero-window {
@@ -1406,6 +1451,19 @@ html[data-footer-active="true"] [data-nav-wordmark] {
 
   .l7-hero-window__content {
     transform: none !important;
+  }
+
+  .l7-track-section {
+    height: auto;
+  }
+
+  .l7-track-sticky {
+    position: relative;
+    height: auto;
+  }
+
+  .l7-brand-logo-img {
+    height: calc(var(--logo-h, 48px) * 0.78);
   }
 
   .l7-timecode-ruler {
@@ -1490,6 +1548,7 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   }
 
   .l7-dossier-step-enter,
+  .l7-brand-logo-enter,
   .l7-scroll-cue-bar::after {
     animation: none !important;
   }

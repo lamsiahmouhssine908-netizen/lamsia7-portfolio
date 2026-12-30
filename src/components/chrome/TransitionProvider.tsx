@@ -42,7 +42,7 @@ export function TransitionProvider({
 
   const scrollToHash = useCallback(
     (hash: string, behavior: ScrollBehavior) => {
-      if (hash === "#track-record") {
+      if (hash === "#brands") {
         const isDesktop =
           window.innerWidth > 767 &&
           !(
@@ -59,7 +59,7 @@ export function TransitionProvider({
             homeStage.offsetHeight - window.innerHeight
           );
           window.scrollTo({
-            top: Math.round(top + scrollable * 0.49),
+            top: Math.round(top + scrollable * 0.48),
             behavior,
           });
           return;
