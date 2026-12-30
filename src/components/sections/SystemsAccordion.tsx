@@ -55,29 +55,25 @@ export function SystemsAccordion() {
         data-section="systems"
         className="l7-systems-section page-gutter flex flex-col justify-between gap-6 pb-12 pt-24 md:pb-12 md:pt-28"
       >
-        <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
-          <div>
-            <p className="eyebrow mb-2.5 text-[var(--color-red-pantone)]">
-              05 · DIGITAL PRODUCTS, 3D &amp; AI ENGINEERING
-            </p>
-            <h2
-              className="display text-[var(--color-obsidian)]"
-              style={{
-                fontSize: "clamp(40px, calc(7.6 * var(--vu)), 120px)",
-              }}
-            >
-              SYSTEMS THAT{" "}
-              <span className="text-[var(--color-red-pantone)]">SCALE</span>
-            </h2>
-          </div>
+        <div className="flex flex-col gap-3 border-b border-[var(--color-obsidian)]/12 pb-5 md:flex-row md:items-baseline md:justify-between">
+          <h2 className="display text-[clamp(36px,5.2vw,68px)] leading-[0.96] tracking-[-0.015em] text-[var(--color-obsidian)]">
+            DIGITAL SYSTEMS
+          </h2>
 
-          <p className="eyebrow hidden pb-2 text-[var(--color-taupe-deep)] md:block">
-            HOVER TILE TO EXPAND · CLICK TO INSPECT
+          <p className="flex items-baseline gap-2 text-[13px] font-medium tracking-[0.04em] text-[var(--color-obsidian)]/55 md:text-[14px]">
+            <span className="numeric font-semibold text-[var(--color-red-pantone)]">
+              {activeItem.index}
+            </span>
+            <span className="numeric text-[var(--color-obsidian)]/30">/ 05</span>
+            <span className="text-[var(--color-obsidian)]/25">—</span>
+            <span className="text-[var(--color-obsidian)]">
+              {activeItem.name}
+            </span>
           </p>
         </div>
 
         <div
-          className="flex flex-col gap-3 md:h-[clamp(230px,calc(22*var(--vu)),320px)] md:flex-row md:gap-2"
+          className="flex flex-col gap-3 md:h-[clamp(240px,calc(24*var(--vu)),340px)] md:flex-row md:gap-2"
           role="list"
           aria-label="Digital products and systems"
         >
@@ -138,24 +134,17 @@ export function SystemsAccordion() {
                           {sys.tagline}
                         </p>
                       </div>
-                      <div className="flex flex-wrap gap-2">
-                        {sys.stack.map((tech) => (
-                          <span
-                            key={tech}
-                            className="rounded-full border border-white/15 px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.1em] text-white/75"
-                          >
-                            {tech}
-                          </span>
-                        ))}
-                      </div>
+                      <p className="text-[12px] text-white/60">
+                        {sys.stack.join(" · ")}
+                      </p>
                     </div>
                   )}
                 </div>
 
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/20" />
+                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/15" />
                 <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-end justify-between text-[var(--color-cotton)]">
                   <div>
-                    <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-red-pantone)]">
+                    <span className="numeric text-[11px] font-semibold tracking-[0.14em] text-[var(--color-red-bright)]">
                       {sys.index}
                     </span>
                     <p
@@ -167,7 +156,7 @@ export function SystemsAccordion() {
                     </p>
                   </div>
                   <span
-                    className={`hidden rounded-full bg-[var(--color-cotton)] px-2.5 py-1 font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--color-obsidian)] transition-opacity duration-300 md:inline-block ${
+                    className={`hidden text-[10px] font-semibold uppercase tracking-[0.14em] text-white/75 transition-opacity duration-300 md:inline-block ${
                       isActive ? "opacity-100" : "opacity-0"
                     }`}
                   >
@@ -179,17 +168,17 @@ export function SystemsAccordion() {
           })}
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-5 border-t border-[var(--color-obsidian)]/15 pt-5 md:flex-row md:items-center md:gap-8 md:pr-16">
+        <div className="flex flex-col items-start justify-between gap-5 border-t border-[var(--color-obsidian)]/12 pt-5 md:flex-row md:items-center md:gap-8 md:pr-16">
           <div className="max-w-[290px] shrink-0">
-            <p className="eyebrow text-[var(--color-red-pantone)]">
-              {activeItem.index} / 05 · {activeItem.year}
+            <p className="numeric text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-red-pantone)]">
+              {activeItem.status} · {activeItem.year}
             </p>
-            <h3 className="heading-sm mt-1.5 text-[var(--color-obsidian)]">
+            <h3 className="heading-sm mt-1 text-[var(--color-obsidian)]">
               {activeItem.name}
             </h3>
           </div>
 
-          <p className="max-w-lg text-[14.5px] leading-[1.55] text-[var(--color-obsidian)]/85">
+          <p className="max-w-lg text-[14.5px] leading-[1.58] text-[var(--color-obsidian)]/78">
             {activeItem.description}
           </p>
 
@@ -218,11 +207,9 @@ export function SystemsAccordion() {
             className="max-h-[90svh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/15 bg-[var(--color-obsidian)] text-[var(--color-cotton)] shadow-2xl"
           >
             <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[var(--color-obsidian)]/95 px-6 py-4 backdrop-blur-md">
-              <div className="flex items-center gap-3">
-                <span className="eyebrow text-[var(--color-red-pantone)]">
-                  {selectedSystem.index} · {selectedSystem.status}
-                </span>
-              </div>
+              <span className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-red-bright)]">
+                {selectedSystem.index} · {selectedSystem.status}
+              </span>
               <button
                 type="button"
                 onClick={() => setSelectedSystem(null)}
@@ -234,10 +221,10 @@ export function SystemsAccordion() {
             </div>
 
             <div className="p-5 md:p-6">
-              <h3 className="display text-[clamp(28px,3.6vw,46px)] leading-[0.94]">
+              <h3 className="display text-[clamp(28px,3.6vw,46px)] leading-[0.98]">
                 {selectedSystem.name}
               </h3>
-              <p className="eyebrow mt-2 text-[var(--color-taupe)]">
+              <p className="mt-2 text-[13px] font-medium text-[var(--color-taupe)]">
                 {selectedSystem.tagline}
               </p>
 
@@ -265,30 +252,23 @@ export function SystemsAccordion() {
               </p>
 
               <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
-                <div className="flex flex-wrap gap-2">
-                  {selectedSystem.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      className="rounded-full border border-white/15 px-3 py-1 font-mono text-[11px] uppercase tracking-[0.1em]"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
+                <p className="text-[13px] font-medium text-white/60">
+                  {selectedSystem.stack.join(" · ")}
+                </p>
                 <div className="flex items-center gap-4">
                   {selectedSystem.href && (
                     <a
                       href={selectedSystem.href}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-red-pantone)] px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--color-cotton)] transition-transform hover:scale-105"
+                      className="inline-flex items-center gap-1.5 text-[12px] font-semibold uppercase tracking-[0.14em] text-[var(--color-red-bright)] underline decoration-[var(--color-red-bright)]/40 underline-offset-4 transition-colors hover:text-[var(--color-cotton)]"
                     >
-                      <span>LAUNCH LIVE APP</span>
+                      <span>Launch Live App</span>
                       <span aria-hidden="true">↗</span>
                     </a>
                   )}
-                  <span className="eyebrow numeric text-white/45">
-                    EDITION {selectedSystem.year}
+                  <span className="numeric text-[12px] text-white/45">
+                    {selectedSystem.year}
                   </span>
                 </div>
               </div>

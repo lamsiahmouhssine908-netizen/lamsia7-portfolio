@@ -80,9 +80,6 @@ export function CultureLookbookRail() {
         className="l7-culture-section flex flex-col justify-center pb-24 pt-28 md:pb-28 md:pt-36"
       >
         <div className="page-gutter relative z-[5] text-center">
-          <p className="eyebrow mb-4 text-[var(--color-red-pantone)]">
-            06 · WORKSHOPS, MOTION &amp; PRINT ARCHIVE
-          </p>
           <h2
             data-visible={titleVisible}
             className="l7-culture-title display select-none text-[var(--color-obsidian)]"
@@ -93,132 +90,140 @@ export function CultureLookbookRail() {
             </span>
           </h2>
 
-          <div className="mt-8 inline-flex items-center whitespace-nowrap rounded-full border border-[var(--color-obsidian)]/15 bg-[var(--color-sand)]/75 p-1 backdrop-blur-sm">
+          <div
+            className="mt-8 inline-flex items-center gap-8 border-b border-[var(--color-obsidian)]/12"
+            role="tablist"
+            aria-label="Archive view mode"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={viewMode === "rail"}
               onClick={() => switchMode("rail")}
-              className={`cursor-pointer rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-all sm:px-4 sm:py-2 sm:text-[11px] sm:tracking-[0.12em] ${
+              className={`relative cursor-pointer pb-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] transition-colors ${
                 viewMode === "rail"
-                  ? "bg-[var(--color-obsidian)] text-[var(--color-cotton)] shadow-sm"
-                  : "text-[var(--color-obsidian)]/65 hover:text-[var(--color-obsidian)]"
+                  ? "text-[var(--color-obsidian)]"
+                  : "text-[var(--color-obsidian)]/42 hover:text-[var(--color-obsidian)]/80"
               }`}
             >
-              LOOKBOOK RAIL
+              Lookbook Rail
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-0 bottom-0 h-[2px] bg-[var(--color-red-pantone)] transition-transform duration-300 ${
+                  viewMode === "rail" ? "scale-x-100" : "scale-x-0"
+                }`}
+              />
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={viewMode === "lightbox"}
               onClick={() => switchMode("lightbox")}
-              className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-[11px] sm:tracking-[0.12em] ${
+              className={`relative cursor-pointer pb-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] transition-colors ${
                 viewMode === "lightbox"
-                  ? "bg-[var(--color-red-pantone)] text-[var(--color-cotton)] shadow-sm"
-                  : "text-[var(--color-obsidian)]/65 hover:text-[var(--color-obsidian)]"
+                  ? "text-[var(--color-obsidian)]"
+                  : "text-[var(--color-obsidian)]/42 hover:text-[var(--color-obsidian)]/80"
               }`}
             >
-              <span className="h-1.5 w-1.5 rounded-full bg-current" />
-              <span>35MM LIGHTBOX</span>
+              35mm Lightbox
+              <span
+                aria-hidden="true"
+                className={`absolute inset-x-0 bottom-0 h-[2px] bg-[var(--color-red-pantone)] transition-transform duration-300 ${
+                  viewMode === "lightbox" ? "scale-x-100" : "scale-x-0"
+                }`}
+              />
             </button>
           </div>
         </div>
 
         {viewMode === "rail" ? (
-          <>
+          <div
+            {...bind}
+            data-cursor="DRAG"
+            onMouseEnter={() => setPaused(true)}
+            onMouseLeave={() => setPaused(false)}
+            className={`relative z-[10] mt-10 overflow-hidden py-10 md:mt-12 md:py-12 ${
+              isDragging ? "cursor-grabbing" : "cursor-grab"
+            }`}
+          >
             <div
-              {...bind}
-              data-cursor="DRAG"
-              onMouseEnter={() => setPaused(true)}
-              onMouseLeave={() => setPaused(false)}
-              className={`relative z-[10] mt-10 overflow-hidden py-10 md:mt-12 md:py-12 ${
-                isDragging ? "cursor-grabbing" : "cursor-grab"
-              }`}
+              ref={trackRef}
+              className="flex w-max items-center gap-[22px] md:gap-[clamp(28px,3vw,58px)]"
+              style={{ willChange: "transform" }}
             >
-              <div
-                ref={trackRef}
-                className="flex w-max items-center gap-[22px] md:gap-[clamp(28px,3vw,58px)]"
-                style={{ willChange: "transform" }}
-              >
-                {itemsLoop.map((item, idx) => {
-                  const hasErr = mediaErrors[item.id];
-                  return (
-                    <div
-                      key={`${item.id}-${idx}`}
-                      className="l7-velocity-skew-subtle shrink-0"
+              {itemsLoop.map((item, idx) => {
+                const hasErr = mediaErrors[item.id];
+                return (
+                  <div
+                    key={`${item.id}-${idx}`}
+                    className="l7-velocity-skew-subtle shrink-0"
+                  >
+                    <article
+                      onClick={() => {
+                        if (wasClick()) {
+                          foley.playCameraShutter();
+                          setLightboxItem(item);
+                        }
+                      }}
+                      className="l7-lookbook-card group/card relative overflow-hidden"
+                      style={{
+                        width: "clamp(230px, 21vw, 310px)",
+                        height: `${item.heightPx}px`,
+                        transform: `rotate(${item.tiltDeg}deg)`,
+                      }}
                     >
-                      <article
-                        onClick={() => {
-                          if (wasClick()) {
-                            foley.playCameraShutter();
-                            setLightboxItem(item);
-                          }
-                        }}
-                        className="l7-lookbook-card group/card relative overflow-hidden"
-                        style={{
-                          width: "clamp(230px, 21vw, 310px)",
-                          height: `${item.heightPx}px`,
-                          transform: `rotate(${item.tiltDeg}deg)`,
-                        }}
-                      >
-                        {!hasErr ? (
-                          item.mediaType === "video" ? (
-                            <SmartVideo
-                              src={item.src}
-                              poster={item.posterSrc}
-                              active
-                              draggable={false}
-                              onError={() => markMediaError(item.id)}
-                              className="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-105"
-                            />
-                          ) : (
-                            <img
-                              src={item.src}
-                              alt={item.title}
-                              draggable={false}
-                              onError={() => markMediaError(item.id)}
-                              className="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-105"
-                            />
-                          )
+                      {!hasErr ? (
+                        item.mediaType === "video" ? (
+                          <SmartVideo
+                            src={item.src}
+                            poster={item.posterSrc}
+                            active
+                            draggable={false}
+                            onError={() => markMediaError(item.id)}
+                            className="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-105"
+                          />
                         ) : (
-                          <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#1d1e24] via-[#121318] to-[#2e0909] p-6 text-[var(--color-cotton)]">
-                            <span className="eyebrow text-[var(--color-red-pantone)]">
-                              {item.category}
-                            </span>
-                            <p className="display text-4xl leading-[0.94]">
-                              {item.title}
-                            </p>
-                            <div className="flex items-center justify-between border-t border-white/10 pt-3">
-                              <span className="eyebrow text-white/50">
-                                LAMSIA7
-                              </span>
-                              <span className="eyebrow numeric text-white/60">
-                                {item.year}
-                              </span>
-                            </div>
-                          </div>
-                        )}
-
-                        <div className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 text-[var(--color-cotton)] opacity-0 transition-all duration-300 group-hover/card:translate-y-0 group-hover/card:opacity-100">
-                          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-red-pantone)]">
-                            {item.category} · {item.year}
-                          </p>
-                          <p className="heading-xs mt-1 text-sm font-bold">
+                          <img
+                            src={item.src}
+                            alt={item.title}
+                            draggable={false}
+                            onError={() => markMediaError(item.id)}
+                            className="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-105"
+                          />
+                        )
+                      ) : (
+                        <div className="flex h-full w-full flex-col justify-between bg-gradient-to-br from-[#1d1e24] via-[#121318] to-[#2e0909] p-6 text-[var(--color-cotton)]">
+                          <span className="eyebrow text-[var(--color-red-pantone)]">
+                            {item.category}
+                          </span>
+                          <p className="display text-4xl leading-[0.94]">
                             {item.title}
                           </p>
+                          <div className="flex items-center justify-between border-t border-white/10 pt-3">
+                            <span className="eyebrow text-white/50">
+                              LAMSIA7
+                            </span>
+                            <span className="eyebrow numeric text-white/60">
+                              {item.year}
+                            </span>
+                          </div>
                         </div>
-                      </article>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+                      )}
 
-            <div className="page-gutter flex flex-col gap-2 pt-4 text-[var(--color-taupe-deep)] sm:flex-row sm:items-center sm:justify-between">
-              <span className="eyebrow">
-                CTRLART-FSBM · UH2C · UM6P EXPLORER
-              </span>
-              <span className="eyebrow">
-                DRAG HORIZONTALLY · OR SWITCH TO 35MM LIGHTBOX
-              </span>
+                      <div className="pointer-events-none absolute inset-x-0 bottom-0 translate-y-2 bg-gradient-to-t from-black/85 via-black/40 to-transparent p-4 text-[var(--color-cotton)] opacity-0 transition-all duration-300 group-hover/card:translate-y-0 group-hover/card:opacity-100">
+                        <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-red-pantone)]">
+                          {item.category} · {item.year}
+                        </p>
+                        <p className="heading-xs mt-1 text-sm font-bold">
+                          {item.title}
+                        </p>
+                      </div>
+                    </article>
+                  </div>
+                );
+              })}
             </div>
-          </>
+          </div>
         ) : (
           <LightboxContactSheet
             items={CULTURE_ARCHIVE}

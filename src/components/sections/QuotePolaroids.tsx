@@ -335,23 +335,11 @@ export function QuotePolaroids() {
       />
 
       <div className="sticky top-0 z-[30] grid h-[100svh] place-items-center px-6 pt-20 text-center max-md:relative max-md:h-auto max-md:pb-10 max-md:pt-28 md:pt-24">
-        <div className="flex max-w-[980px] flex-col items-center">
-          <svg
-            viewBox="0 0 36 28"
-            fill="none"
-            className="mb-6 w-9 text-[var(--color-cotton)] opacity-65"
-            aria-hidden="true"
-          >
-            <path
-              d="M0 28V16.8C0 7.4 5.2 1.8 14.2 0L16 4.4C10.8 6 8.4 9.6 8.4 14.2H14.8V28H0ZM21.2 28V16.8C21.2 7.4 26.4 1.8 35.4 0L36 4.4C31.2 6 29.2 9.6 29.2 14.2H35.6V28H21.2Z"
-              fill="currentColor"
-            />
-          </svg>
-
+        <div className="flex max-w-[960px] flex-col items-center">
           <h2
             className="display select-none text-[var(--color-cotton)]"
             style={{
-              fontSize: "clamp(44px, calc(8.8 * var(--vu)), 134px)",
+              fontSize: "clamp(44px, calc(8.4 * var(--vu)), 128px)",
               lineHeight: 0.98,
             }}
           >
@@ -362,15 +350,10 @@ export function QuotePolaroids() {
             </span>
           </h2>
 
-          <p className="mt-7 max-w-[46ch] text-[var(--color-cotton)] opacity-85">
-            More than visuals, more than code, more than a single frame.
-            Building tactile campaigns and interactive worlds that outlast the
-            feed.
+          <p className="mt-6 max-w-[44ch] text-[15px] leading-[1.6] text-[var(--color-cotton)]/85 md:text-[17px]">
+            Tactile campaigns, film direction, and interactive systems built to
+            outlast the feed.
           </p>
-
-          <span className="eyebrow mt-6 text-[var(--color-cotton)]/70">
-            SCROLL TO REVEAL · DRAG POLAROIDS FREELY
-          </span>
         </div>
       </div>
 

@@ -6,7 +6,6 @@ import {
   type CampaignProject,
 } from "@/data/campaigns";
 import { RisingDomePill } from "@/components/ui/RisingDomePill";
-import { OpticalBrandMarquee } from "@/components/ui/OpticalBrandMarquee";
 import { SmartVideo } from "@/components/ui/SmartVideo";
 import { CaseStudyDrawer } from "./CaseStudyDrawer";
 import { setDocumentTheme, setRootCssVar } from "@/hooks/useScrollCssVars";
@@ -85,6 +84,15 @@ export function CampaignsStage() {
       } else if (isMobile) {
         setRootCssVar("--p-wipe", 0);
         setRootCssVar("--p-scale", 1);
+        if (track) {
+          const rect = track.getBoundingClientRect();
+          if (
+            rect.top <= window.innerHeight * 0.45 &&
+            rect.bottom > window.innerHeight * 0.4
+          ) {
+            setDocumentTheme("tone-dark");
+          }
+        }
       }
 
       rafId = requestAnimationFrame(update);
@@ -103,8 +111,8 @@ export function CampaignsStage() {
         className="l7-campaigns-track"
       >
         <div data-partnerships-stage className="l7-campaigns-stage">
-          <div className="l7-campaigns-inner relative flex min-h-[100svh] flex-col justify-between md:h-full md:justify-start">
-            {/* LAYER 1: FULL-BLEED EDGE-TO-EDGE MEDIA CANVAS */}
+          <div className="l7-campaigns-inner relative flex min-h-[100svh] flex-col justify-between md:h-full">
+            {/* FULL-BLEED EDGE-TO-EDGE MEDIA CANVAS */}
             <div
               {...campaignSwipe}
               onClick={() => setDrawerProject(activeCampaign)}
@@ -163,13 +171,13 @@ export function CampaignsStage() {
                 );
               })}
 
-              {/* CINEMATIC PROTECTIVE SCRIM + BOTTOM-LEFT RADIAL VIGNETTE */}
+              {/* CLEAN CINEMA LEGIBILITY GRADIENT */}
               <div
                 aria-hidden="true"
                 className="pointer-events-none absolute inset-0 z-[4]"
                 style={{
                   background:
-                    "linear-gradient(180deg, rgba(17,18,22,0.42) 0%, rgba(17,18,22,0.14) 42%, rgba(17,18,22,0.82) 100%)",
+                    "linear-gradient(180deg, rgba(10,10,13,0.44) 0%, rgba(10,10,13,0.06) 28%, rgba(10,10,13,0.14) 54%, rgba(10,10,13,0.86) 100%)",
                 }}
               />
               <div
@@ -177,145 +185,132 @@ export function CampaignsStage() {
                 className="pointer-events-none absolute inset-0 z-[5]"
                 style={{
                   background:
-                    "radial-gradient(ellipse 64% 58% at 14% 88%, rgba(10,10,13,0.72) 0%, rgba(10,10,13,0.3) 50%, rgba(10,10,13,0) 80%)",
+                    "radial-gradient(ellipse 68% 60% at 12% 92%, rgba(10,10,13,0.72) 0%, rgba(10,10,13,0.22) 55%, rgba(10,10,13,0) 82%)",
                 }}
               />
             </div>
 
-            {/* LAYER 2: BACKGROUND EDITORIAL WATERMARK */}
-            <div
-              aria-hidden="true"
-              className="l7-watermark-mask pointer-events-none absolute inset-0 z-[6] grid place-items-center overflow-hidden px-4"
-            >
-              <span
-                className="display display-watermark select-none whitespace-nowrap text-center"
-                style={{ color: "rgba(248, 247, 243, 0.08)" }}
-              >
-                CAMPAIGNS
+            {/* TOP MINIMAL HEADER ROW (NO GLOW DOT, NO GLASS PILL) */}
+            <div className="page-gutter pointer-events-none relative z-[12] flex items-baseline justify-between pt-24 md:pt-28">
+              <span className="text-[12px] font-semibold uppercase tracking-[0.2em] text-[var(--color-cotton)]/85 drop-shadow-[0_1px_10px_rgba(0,0,0,0.75)]">
+                SELECTED CAMPAIGNS
               </span>
-            </div>
-
-            {/* LAYER 3: TOP EDITORIAL BAR */}
-            <div className="page-gutter pointer-events-none relative z-[12] flex items-center justify-between pt-24 md:pt-28">
-              <div className="flex items-center gap-3">
-                <span className="h-2 w-2 rounded-full bg-[var(--color-red-pantone)] shadow-[0_0_12px_rgba(217,38,38,0.85)]" />
-                <span className="eyebrow text-[var(--color-cotton)] drop-shadow-[0_2px_10px_rgba(0,0,0,0.75)]">
-                  04 · CAMPAIGNS
+              <span className="numeric text-[13px] font-medium tracking-[0.06em] text-[var(--color-cotton)]/85 drop-shadow-[0_1px_10px_rgba(0,0,0,0.75)]">
+                <span className="font-semibold text-[var(--color-red-bright)]">
+                  {activeCampaign.index}
                 </span>
-              </div>
-              <span className="rounded-full border border-white/20 bg-black/45 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-cotton)] backdrop-blur-md">
-                {activeCampaign.index} / 0{SELECTED_CAMPAIGNS.length} ·{" "}
-                {activeCampaign.year}
+                <span className="mx-1 text-white/40">
+                  / 0{SELECTED_CAMPAIGNS.length}
+                </span>
+                <span className="mx-1.5 text-white/30">—</span>
+                <span>{activeCampaign.year}</span>
               </span>
             </div>
 
-            {/* LAYER 4: GIANT OVERLAID EDITORIAL DISPLAY HEADLINE */}
-            <div className="page-gutter pointer-events-none relative z-[12] mt-4 flex flex-col items-start py-4 md:mt-6 md:items-center md:py-0 md:text-center">
-              <p
-                key={`role-${activeCampaign.id}`}
-                className="eyebrow mb-3 text-[var(--color-cotton)]/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
-              >
-                {activeCampaign.client} · {activeCampaign.location}
-              </p>
-              <h2
-                key={`title-${activeCampaign.id}`}
-                className="l7-deck-slide-enter display max-w-[16ch] text-[clamp(42px,7.8vw,110px)] leading-[0.96] text-[var(--color-cotton)] drop-shadow-[0_14px_42px_rgba(0,0,0,0.75)]"
-              >
-                {activeCampaign.brand}
-              </h2>
-            </div>
-
-            {/* MOBILE CAMPAIGN SELECTOR OVERLAID ON FULL-BLEED VISUAL */}
+            {/* BOTTOM EDITORIAL COMPOSITION OVER FULL-BLEED VISUAL (SINGLE TITLE, NO GLASS BOX) */}
             <div
               onClick={(e) => e.stopPropagation()}
-              className="page-gutter relative z-[20] mb-5 mt-auto flex flex-wrap gap-2 md:hidden"
+              className="page-gutter relative z-[20] mt-auto flex flex-col justify-between gap-7 pb-16 pt-16 md:flex-row md:items-end md:gap-10 md:pb-12 md:pt-0"
             >
-              {SELECTED_CAMPAIGNS.map((camp, i) => (
-                <button
-                  key={camp.id}
-                  type="button"
-                  onClick={() => setActiveIdx(i)}
-                  className={`cursor-pointer rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] backdrop-blur-md transition-colors ${
-                    i === activeIdx
-                      ? "bg-[var(--color-red-pantone)] text-[var(--color-cotton)] shadow-md"
-                      : "border border-white/25 bg-black/55 text-[var(--color-cotton)]/85"
-                  }`}
+              <div className="flex items-start gap-5">
+                {/* Desktop Vertical 6-Dot Progress Scrubber */}
+                <ul
+                  className="hidden flex-col gap-[6px] pt-2 md:flex"
+                  aria-label="Campaign selector"
                 >
-                  {camp.index} · {camp.brand}
-                </button>
-              ))}
-            </div>
-
-            {/* LAYER 5: BOTTOM-LEFT 6-DOT SCRUBBER + COPY PANEL */}
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="relative z-[20] flex items-start gap-5 px-6 pb-6 md:absolute md:bottom-[108px] md:left-[calc(var(--page-x)+3rem)] md:px-0 md:pb-0"
-            >
-              <ul
-                className="hidden flex-col gap-[6px] pt-2 md:flex"
-                aria-label="Campaign selector"
-              >
-                {SELECTED_CAMPAIGNS.map((camp, i) => {
-                  const isActive = i === activeIdx;
-                  return (
-                    <li key={camp.id}>
-                      <button
-                        type="button"
-                        onClick={() => scrollToCampaign(i)}
-                        aria-label={`View ${camp.brand}`}
-                        aria-current={isActive ? "step" : undefined}
-                        className="group relative block cursor-pointer p-1"
-                      >
-                        <span
-                          className="l7-scrubber-dot block group-hover:bg-white/85"
-                          data-active={isActive}
+                  {SELECTED_CAMPAIGNS.map((camp, i) => {
+                    const isActive = i === activeIdx;
+                    return (
+                      <li key={camp.id}>
+                        <button
+                          type="button"
+                          onClick={() => scrollToCampaign(i)}
+                          aria-label={`View ${camp.brand}`}
+                          aria-current={isActive ? "step" : undefined}
+                          className="group relative block cursor-pointer p-1"
                         >
                           <span
-                            ref={(el) => {
-                              dotFillRefs.current[i] = el;
-                            }}
-                            className="l7-scrubber-dot__fill"
-                          />
-                        </span>
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
+                            className="l7-scrubber-dot block group-hover:bg-white/85"
+                            data-active={isActive}
+                          >
+                            <span
+                              ref={(el) => {
+                                dotFillRefs.current[i] = el;
+                              }}
+                              className="l7-scrubber-dot__fill"
+                            />
+                          </span>
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
 
-              <div className="l7-pt-panel rounded-xl border border-white/12 bg-[#0d0e13]/70 px-4 py-4 backdrop-blur-md">
-                <p className="eyebrow mb-2 text-[var(--color-red-bright)]">
-                  {activeCampaign.index} · {activeCampaign.role}
-                </p>
-                <h3 className="heading-sm text-[var(--color-cotton)]">
-                  {activeCampaign.brand}
-                </h3>
-                <p className="mt-2.5 text-[14px] leading-[1.55] text-[rgba(248,247,243,0.88)]">
-                  {activeCampaign.shortDesc}
-                </p>
+                <div
+                  key={activeCampaign.id}
+                  className="l7-deck-slide-enter max-w-[640px] space-y-3"
+                >
+                  <p className="text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-red-bright)] drop-shadow-[0_1px_10px_rgba(0,0,0,0.8)]">
+                    {activeCampaign.role}
+                    <span className="mx-2 text-white/35">·</span>
+                    <span className="text-white/75">
+                      {activeCampaign.location}
+                    </span>
+                  </p>
+
+                  <h2 className="display text-[clamp(42px,6.8vw,94px)] leading-[0.96] tracking-[-0.015em] text-[var(--color-cotton)] drop-shadow-[0_8px_28px_rgba(0,0,0,0.65)]">
+                    {activeCampaign.brand}
+                  </h2>
+
+                  <p className="max-w-[48ch] text-[15px] leading-[1.58] text-white/85 drop-shadow-[0_1px_12px_rgba(0,0,0,0.75)] md:text-[16.5px]">
+                    {activeCampaign.shortDesc}
+                  </p>
+                </div>
               </div>
-            </div>
 
-            {/* LAYER 6: BOTTOM-RIGHT RISING-DOME CTA */}
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="relative z-[20] px-6 pb-20 md:absolute md:bottom-[108px] md:right-[calc(var(--page-x)+3rem)] md:px-0 md:pb-0"
-            >
-              <RisingDomePill
-                variant="cotton"
-                cursorLabel="EXPLORE"
-                onClick={() => setDrawerProject(activeCampaign)}
-              >
-                VIEW CASE STUDY
-              </RisingDomePill>
-            </div>
+              {/* Right CTA + Mobile Underline Selector */}
+              <div className="flex flex-col items-start gap-5 md:items-end md:pr-16">
+                <RisingDomePill
+                  variant="cotton"
+                  cursorLabel="EXPLORE"
+                  onClick={() => setDrawerProject(activeCampaign)}
+                >
+                  VIEW CASE STUDY
+                </RisingDomePill>
 
-            {/* LAYER 7: BOTTOM OPTICAL BRAND MARQUEE */}
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="pointer-events-auto absolute inset-x-0 bottom-0 z-[15] hidden h-[84px] items-center border-t border-white/15 bg-gradient-to-t from-black/60 via-black/30 to-transparent lg:flex"
-            >
-              <OpticalBrandMarquee scale={1} className="w-full" />
+                {/* Mobile Clean Underline Index Switcher (Zero Glass Pills) */}
+                <div
+                  className="flex flex-wrap items-center gap-x-4 gap-y-2 pr-14 md:hidden"
+                  role="tablist"
+                  aria-label="Campaign slides"
+                >
+                  {SELECTED_CAMPAIGNS.map((camp, i) => {
+                    const isActive = i === activeIdx;
+                    return (
+                      <button
+                        key={camp.id}
+                        type="button"
+                        role="tab"
+                        aria-selected={isActive}
+                        onClick={() => setActiveIdx(i)}
+                        className={`relative cursor-pointer pb-1.5 text-[12px] font-semibold uppercase tracking-[0.12em] transition-colors ${
+                          isActive
+                            ? "text-[var(--color-cotton)]"
+                            : "text-white/50 hover:text-white/85"
+                        }`}
+                      >
+                        <span className="numeric">{camp.index}</span>
+                        <span
+                          aria-hidden="true"
+                          className={`absolute inset-x-0 bottom-0 h-[2px] bg-[var(--color-red-pantone)] transition-transform duration-300 ${
+                            isActive ? "scale-x-100" : "scale-x-0"
+                          }`}
+                        />
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           </div>
         </div>
