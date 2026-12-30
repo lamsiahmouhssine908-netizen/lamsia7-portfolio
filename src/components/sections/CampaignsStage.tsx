@@ -210,16 +210,16 @@ export function CampaignsStage() {
             </div>
 
             {/* LAYER 4: GIANT OVERLAID EDITORIAL DISPLAY HEADLINE */}
-            <div className="page-gutter pointer-events-none relative z-[12] mt-4 flex flex-col items-start py-6 md:mt-8 md:items-center md:py-0 md:text-center">
+            <div className="page-gutter pointer-events-none relative z-[12] mt-4 flex flex-col items-start py-4 md:mt-6 md:items-center md:py-0 md:text-center">
               <p
                 key={`role-${activeCampaign.id}`}
-                className="eyebrow mb-2.5 text-[var(--color-cotton)]/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
+                className="eyebrow mb-3 text-[var(--color-cotton)]/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.9)]"
               >
                 {activeCampaign.client} · {activeCampaign.location}
               </p>
               <h2
                 key={`title-${activeCampaign.id}`}
-                className="l7-deck-slide-enter display max-w-[16ch] text-[clamp(44px,8.2vw,116px)] leading-[0.86] text-[var(--color-cotton)] drop-shadow-[0_14px_42px_rgba(0,0,0,0.75)]"
+                className="l7-deck-slide-enter display max-w-[16ch] text-[clamp(42px,7.8vw,110px)] leading-[0.96] text-[var(--color-cotton)] drop-shadow-[0_14px_42px_rgba(0,0,0,0.75)]"
               >
                 {activeCampaign.brand}
               </h2>
@@ -249,10 +249,10 @@ export function CampaignsStage() {
             {/* LAYER 5: BOTTOM-LEFT 6-DOT SCRUBBER + COPY PANEL */}
             <div
               onClick={(e) => e.stopPropagation()}
-              className="relative z-[20] flex items-start gap-5 px-6 pb-6 md:absolute md:bottom-[min(118px,15svh)] md:left-[calc(var(--page-x)+3rem)] md:px-0 md:pb-0"
+              className="relative z-[20] flex items-start gap-5 px-6 pb-6 md:absolute md:bottom-[108px] md:left-[calc(var(--page-x)+3rem)] md:px-0 md:pb-0"
             >
               <ul
-                className="hidden flex-col gap-[5px] pt-2 md:flex"
+                className="hidden flex-col gap-[6px] pt-2 md:flex"
                 aria-label="Campaign selector"
               >
                 {SELECTED_CAMPAIGNS.map((camp, i) => {
@@ -283,14 +283,14 @@ export function CampaignsStage() {
                 })}
               </ul>
 
-              <div className="l7-pt-panel rounded-xl border border-white/12 bg-[#0d0e13]/65 px-4 py-3.5 backdrop-blur-md">
-                <p className="eyebrow mb-1.5 text-[var(--color-red-bright)]">
+              <div className="l7-pt-panel rounded-xl border border-white/12 bg-[#0d0e13]/70 px-4 py-4 backdrop-blur-md">
+                <p className="eyebrow mb-2 text-[var(--color-red-bright)]">
                   {activeCampaign.index} · {activeCampaign.role}
                 </p>
                 <h3 className="heading-sm text-[var(--color-cotton)]">
                   {activeCampaign.brand}
                 </h3>
-                <p className="mt-2 text-[14px] leading-[1.5] text-[rgba(248,247,243,0.88)]">
+                <p className="mt-2.5 text-[14px] leading-[1.55] text-[rgba(248,247,243,0.88)]">
                   {activeCampaign.shortDesc}
                 </p>
               </div>
@@ -299,7 +299,7 @@ export function CampaignsStage() {
             {/* LAYER 6: BOTTOM-RIGHT RISING-DOME CTA */}
             <div
               onClick={(e) => e.stopPropagation()}
-              className="relative z-[20] px-6 pb-20 md:absolute md:bottom-[min(118px,15svh)] md:right-[calc(var(--page-x)+3rem)] md:px-0 md:pb-0"
+              className="relative z-[20] px-6 pb-20 md:absolute md:bottom-[108px] md:right-[calc(var(--page-x)+3rem)] md:px-0 md:pb-0"
             >
               <RisingDomePill
                 variant="cotton"

@@ -6,16 +6,24 @@ import { CV_BRAND_LOGOS, type BrandLogoItem } from "@/data/campaigns";
 function OpticalLogoItem({
   brand,
   scale = 1,
+  tone = "light",
 }: {
   brand: BrandLogoItem;
   scale?: number;
+  tone?: "light" | "dark";
 }) {
   const [missing, setMissing] = useState(false);
   const computedH = Math.round(brand.opticalHeight * scale);
+  const resolvedSrc =
+    tone === "dark"
+      ? brand.logoSrc.replace("/logos/", "/logos-black/")
+      : brand.logoSrc;
 
   return (
     <div
-      className="mr-[clamp(44px,5.5vw,108px)] flex shrink-0 items-center justify-center opacity-60 transition-all duration-300 hover:opacity-100"
+      className={`mr-[clamp(44px,5.5vw,108px)] flex shrink-0 items-center justify-center transition-all duration-300 hover:opacity-100 ${
+        tone === "dark" ? "opacity-75" : "opacity-60"
+      }`}
       style={{
         transform: brand.opticalOffsetY
           ? `translateY(${brand.opticalOffsetY}px)`
@@ -24,7 +32,7 @@ function OpticalLogoItem({
     >
       {!missing ? (
         <img
-          src={brand.logoSrc}
+          src={resolvedSrc}
           alt={brand.name}
           loading="lazy"
           onError={() => setMissing(true)}
@@ -33,7 +41,11 @@ function OpticalLogoItem({
         />
       ) : (
         <span
-          className="display whitespace-nowrap tracking-[0.07em] text-[var(--color-cotton)]"
+          className={`display whitespace-nowrap tracking-[0.07em] ${
+            tone === "dark"
+              ? "text-[var(--color-obsidian)]"
+              : "text-[var(--color-cotton)]"
+          }`}
           style={{ fontSize: `${Math.round(21 * scale)}px` }}
         >
           {brand.name}
@@ -45,9 +57,11 @@ function OpticalLogoItem({
 
 export function OpticalBrandMarquee({
   scale = 1,
+  tone = "light",
   className = "",
 }: {
   scale?: number;
+  tone?: "light" | "dark";
   className?: string;
 }) {
   const items = [...CV_BRAND_LOGOS, ...CV_BRAND_LOGOS];
@@ -60,6 +74,7 @@ export function OpticalBrandMarquee({
             key={`${brand.id}-${idx}`}
             brand={brand}
             scale={scale}
+            tone={tone}
           />
         ))}
       </div>

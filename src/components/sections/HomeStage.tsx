@@ -421,21 +421,21 @@ export function HomeStage() {
             ref={rulerRef}
             data-l7-timecode
             aria-hidden="true"
-            className="l7-timecode-ruler l7-timecode-mask pointer-events-none absolute inset-y-0 left-0 z-[7] flex items-end pb-8"
+            className="l7-timecode-ruler l7-timecode-mask pointer-events-none absolute inset-y-0 left-0 z-[7] flex items-end pb-4"
             style={{ width: "260vw", willChange: "transform" }}
           >
             <div className="flex h-full w-full items-stretch">
               {TIMECODE_TICKS.map((tc) => (
                 <div
                   key={tc}
-                  className="relative flex h-full flex-1 flex-col justify-between border-l border-[rgba(248,247,243,0.1)] px-3 py-24"
+                  className="relative flex h-full flex-1 flex-col justify-between border-l border-[rgba(248,247,243,0.08)] px-3 pb-4 pt-40"
                 >
-                  <span className="eyebrow numeric text-[rgba(248,247,243,0.22)]">
+                  <span className="eyebrow numeric text-[10px] text-[rgba(248,247,243,0.14)]">
                     {tc}
                   </span>
                   <div className="flex items-center gap-2">
-                    <span className="h-[1px] w-4 bg-[var(--color-red-pantone)]/60" />
-                    <span className="eyebrow numeric text-[rgba(248,247,243,0.35)]">
+                    <span className="h-[1px] w-4 bg-[var(--color-red-pantone)]/45" />
+                    <span className="eyebrow numeric text-[10px] text-[rgba(248,247,243,0.22)]">
                       {tc}:24
                     </span>
                   </div>
@@ -444,7 +444,7 @@ export function HomeStage() {
             </div>
           </div>
 
-          <div className="page-gutter relative z-[16] mb-8 flex items-center justify-between md:pointer-events-none md:absolute md:inset-x-0 md:top-24 md:mb-0">
+          <div className="page-gutter relative z-[16] mb-8 flex items-center justify-between md:pointer-events-none md:absolute md:inset-x-0 md:top-28 md:mb-0">
             <span className="eyebrow text-[var(--color-red-pantone)]">
               02 · TRACK RECORD &amp; AWARDS
             </span>
@@ -453,7 +453,7 @@ export function HomeStage() {
             </span>
           </div>
 
-          <div className="relative z-[15] flex items-center">
+          <div className="relative z-[15] flex items-center md:-mt-3">
             <div
               ref={railRef}
               className="flex flex-col items-center gap-12 px-6 md:flex-row md:items-center md:gap-[clamp(64px,10vw,160px)] md:pl-[28vw] md:pr-[18vw]"
@@ -679,7 +679,7 @@ export function HomeStage() {
                   </div>
                 </div>
 
-                <div className="hidden max-w-[25ch] flex-col items-start gap-4 md:flex md:items-end md:text-right">
+                <div className="hidden max-w-[26ch] flex-col items-start gap-4 md:flex md:items-end md:pb-8 md:pr-12 md:text-right">
                   <svg
                     viewBox="0 0 180 56"
                     fill="none"
@@ -703,7 +703,7 @@ export function HomeStage() {
                     revealed={heroRevealing}
                     baseDelayMs={240}
                     staggerMs={14}
-                    className="text-[14px] leading-[1.5] text-[var(--color-cotton)] drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)]"
+                    className="text-[14px] leading-[1.55] text-[var(--color-cotton)] drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)]"
                   />
                 </div>
               </div>

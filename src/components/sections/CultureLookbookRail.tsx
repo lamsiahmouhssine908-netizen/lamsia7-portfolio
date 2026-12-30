@@ -39,7 +39,7 @@ export function CultureLookbookRail() {
           setDocumentTheme("tone-light");
         }
       },
-      { threshold: 0.2 }
+      { threshold: 0.08 }
     );
 
     obs.observe(el);
@@ -77,7 +77,7 @@ export function CultureLookbookRail() {
         id="culture"
         ref={sectionRef}
         data-section="culture"
-        className="l7-culture-section flex flex-col justify-center py-20 md:py-28"
+        className="l7-culture-section flex flex-col justify-center pb-24 pt-28 md:pb-28 md:pt-36"
       >
         <div className="page-gutter relative z-[5] text-center">
           <p className="eyebrow mb-4 text-[var(--color-red-pantone)]">
@@ -93,11 +93,11 @@ export function CultureLookbookRail() {
             </span>
           </h2>
 
-          <div className="mt-7 inline-flex items-center rounded-full border border-[var(--color-obsidian)]/15 bg-[var(--color-sand)]/70 p-1 backdrop-blur-sm">
+          <div className="mt-8 inline-flex items-center whitespace-nowrap rounded-full border border-[var(--color-obsidian)]/15 bg-[var(--color-sand)]/75 p-1 backdrop-blur-sm">
             <button
               type="button"
               onClick={() => switchMode("rail")}
-              className={`cursor-pointer rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-all ${
+              className={`cursor-pointer rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-all sm:px-4 sm:py-2 sm:text-[11px] sm:tracking-[0.12em] ${
                 viewMode === "rail"
                   ? "bg-[var(--color-obsidian)] text-[var(--color-cotton)] shadow-sm"
                   : "text-[var(--color-obsidian)]/65 hover:text-[var(--color-obsidian)]"
@@ -108,14 +108,14 @@ export function CultureLookbookRail() {
             <button
               type="button"
               onClick={() => switchMode("lightbox")}
-              className={`flex cursor-pointer items-center gap-2 rounded-full px-4 py-2 font-mono text-[11px] uppercase tracking-[0.12em] transition-all ${
+              className={`flex cursor-pointer items-center gap-1.5 rounded-full px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.1em] transition-all sm:gap-2 sm:px-4 sm:py-2 sm:text-[11px] sm:tracking-[0.12em] ${
                 viewMode === "lightbox"
                   ? "bg-[var(--color-red-pantone)] text-[var(--color-cotton)] shadow-sm"
                   : "text-[var(--color-obsidian)]/65 hover:text-[var(--color-obsidian)]"
               }`}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-current" />
-              <span>35MM LIGHTBOX LOUPE</span>
+              <span>35MM LIGHTBOX</span>
             </button>
           </div>
         </div>
@@ -127,7 +127,7 @@ export function CultureLookbookRail() {
               data-cursor="DRAG"
               onMouseEnter={() => setPaused(true)}
               onMouseLeave={() => setPaused(false)}
-              className={`relative z-[10] mt-6 overflow-hidden py-10 md:-mt-[calc(var(--play-h)*0.12)] md:py-14 ${
+              className={`relative z-[10] mt-10 overflow-hidden py-10 md:mt-12 md:py-12 ${
                 isDragging ? "cursor-grabbing" : "cursor-grab"
               }`}
             >
@@ -181,7 +181,7 @@ export function CultureLookbookRail() {
                             <span className="eyebrow text-[var(--color-red-pantone)]">
                               {item.category}
                             </span>
-                            <p className="display text-4xl leading-[0.88]">
+                            <p className="display text-4xl leading-[0.94]">
                               {item.title}
                             </p>
                             <div className="flex items-center justify-between border-t border-white/10 pt-3">
@@ -210,7 +210,7 @@ export function CultureLookbookRail() {
               </div>
             </div>
 
-            <div className="page-gutter flex items-center justify-between pt-2 text-[var(--color-taupe-deep)]">
+            <div className="page-gutter flex flex-col gap-2 pt-4 text-[var(--color-taupe-deep)] sm:flex-row sm:items-center sm:justify-between">
               <span className="eyebrow">
                 CTRLART-FSBM · UH2C · UM6P EXPLORER
               </span>

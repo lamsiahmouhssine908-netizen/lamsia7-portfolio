@@ -1,773 +1,808 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import {
   DOSSIER_IDENTITY,
   DOSSIER_KPIS,
   EDUCATION_AND_WORKSHOPS,
   LANGUAGES_LIST,
   PALMARES_ADDITIONAL,
-  PALMARES_MAJOR,
   PROFESSIONAL_EXPERIENCE,
   RD_AND_FEATURED_LAB,
   STACK_GROUPS,
 } from "@/data/dossier";
 import { setDocumentTheme } from "@/hooks/useScrollCssVars";
+import { useTouchSwipe } from "@/hooks/useTouchSwipe";
 import { foley } from "@/lib/foleyAudio";
 
-const CHAPTER_NAV = [
-  { id: "dossier-experience", code: "01", label: "EXPÉRIENCES" },
-  { id: "dossier-palmares", code: "02", label: "PALMARÈS" },
-  { id: "dossier-craft", code: "03", label: "FORMATIONS & STACK IA" },
+interface StageStep {
+  id: string;
+  shortLabel: string;
+  render: () => React.ReactNode;
+}
+
+interface StickyDossierStageProps {
+  id: string;
+  chapterCode: string;
+  chapterLabel: string;
+  desktopBg: string;
+  mobileBg: string;
+  bgPositionClass: string;
+  angledVariant: "top" | "alt";
+  steps: StageStep[];
+  nextChapterId?: string;
+  nextChapterLabel?: string;
+}
+
+const CHAPTER_JUMPS = [
+  { id: "dossier", code: "07", label: "PARCOURS" },
+  { id: "dossier-palmares", code: "08", label: "PALMARÈS" },
+  { id: "dossier-craft", code: "09", label: "LAB & STACK" },
 ] as const;
 
-export function DossierSection() {
-  const wrapperRef = useRef<HTMLDivElement>(null);
-  const slideRefs = useRef<(HTMLElement | null)[]>([null, null, null]);
-  const bgRefs = useRef<(HTMLDivElement | null)[]>([null, null, null]);
-  const expRef = useRef<HTMLDivElement>(null);
+const PALMARES_SHOWCASE_STEPS = [
+  {
+    id: "sparkx-2026",
+    shortLabel: "SPARKX 2026",
+    rank: "1ER PRIX",
+    tier: "red" as const,
+    title: "SPARKX HACKATHON 2026",
+    subtitle: "« Casablanca Smart City » · 15–17 Déc. 2026",
+    project: "HomeInspector / DarSense Casa",
+    detail:
+      "Prototype 3D & diagnostic IA temps réel pour l'habitat casablancais, sacré 1er Prix du jury lors de l'édition Smart City.",
+  },
+  {
+    id: "syaha-2026",
+    shortLabel: "SYAHA 2026",
+    rank: "1ER PRIX RÉGIONAL",
+    tier: "red" as const,
+    title: "HACKATHON SYAHA 2026",
+    subtitle: "Édition Régionale · Août 2026",
+    project: "Khotwa & أثر (Athar)",
+    detail:
+      "Expérience culturelle & produit d'impact jeunesse récompensés par le 1er Prix Régional pour leur narration et exécution.",
+  },
+  {
+    id: "digiart-2026",
+    shortLabel: "DIGIART 2024–26",
+    rank: "1ER PRIX 2026",
+    tier: "red" as const,
+    title: "COMPÉTITION DIGIART",
+    subtitle: "1er Prix 2026 · 2e Prix 2025 · Finaliste 2024",
+    project: "Direction Artistique & Création Digitale",
+    detail:
+      "Progression continue sur trois éditions consécutives jusqu'à la première marche du podium national en 2026.",
+  },
+  {
+    id: "uh2c-excellence",
+    shortLabel: "3× UH2C",
+    rank: "3× LAURÉAT",
+    tier: "gold" as const,
+    title: "ÉTUDIANT DISTINGUÉ — UH2C",
+    subtitle: "Prix d'Excellence · Université Hassan II de Casablanca · 2024 – 2026",
+    project: "FSBM · Excellence Académique & Leadership Créatif",
+    detail:
+      "Distinction universitaire décernée trois années consécutives pour l'engagement créatif, les résultats académiques et l'impact associatif.",
+  },
+  {
+    id: "um6p-hack4bladi",
+    shortLabel: "UM6P & HACK4BLADI",
+    rank: "INCUBÉ & SÉLECTION NAT.",
+    tier: "gold" as const,
+    title: "UM6P EXPLORER & HACK4BLADI",
+    subtitle: "Incubation Innovation UM6P & Sélection Nationale Oct. 2026",
+    project: "Portfolia (UM6P) · HAVEN PWA (Hack4Bladi)",
+    detail:
+      "Double reconnaissance produit : identité & concept Portfolia incubés chez UM6P Explorer, et HAVEN sélectionné au niveau national.",
+  },
+  {
+    id: "selections-2026",
+    shortLabel: "SÉLECTIONS & FINALES",
+    rank: "FINALISTE & 4E PLACE",
+    tier: "neutral" as const,
+    title: "CASA WE ART · FIAV & SÉLECTIONS",
+    subtitle:
+      "Finaliste Casa We Art & FIAV 2026 · 4e Place Rencontre Régionale Création de Contenu",
+    project: "05 Hackathons & Compétitions Additionnelles",
+    detail:
+      "Également sélectionné et finaliste sur les scènes innovation, open data, agents IA et création de contenu au Maroc et à l'international.",
+    extraPills: PALMARES_ADDITIONAL.filter((p) => !p.includes("DigiArt 2024")),
+  },
+];
 
-  const [inViewSlides, setInViewSlides] = useState<[boolean, boolean, boolean]>([
-    false,
-    false,
-    false,
-  ]);
-  const [expInView, setExpInView] = useState(false);
+function StickyDossierStage({
+  id,
+  chapterCode,
+  chapterLabel,
+  desktopBg,
+  mobileBg,
+  bgPositionClass,
+  angledVariant,
+  steps,
+  nextChapterId,
+  nextChapterLabel,
+}: StickyDossierStageProps) {
+  const trackRef = useRef<HTMLElement>(null);
+  const bgRef = useRef<HTMLDivElement>(null);
+  const dotFillRefs = useRef<(HTMLSpanElement | null)[]>([]);
+  const [activeIdx, setActiveIdx] = useState(0);
 
-  // Sync document header theme to crisp dark/cotton whenever viewing full-bleed Dossier slides
-  useEffect(() => {
-    const el = wrapperRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(
-      ([entry]) => {
-        if (
-          entry.isIntersecting &&
-          entry.boundingClientRect.top < window.innerHeight * 0.55
-        ) {
-          setDocumentTheme("tone-dark");
-        }
-      },
-      { threshold: [0.02, 0.08, 0.2] }
-    );
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
+  const count = steps.length;
+  const activeStep = steps[activeIdx] ?? steps[0];
+  const totalStr = String(count).padStart(2, "0");
+  const currentStr = String(activeIdx + 1).padStart(2, "0");
 
-  // Choreographed one-shot scroll reveals for each full-bleed slide & experience ledger
-  useEffect(() => {
-    const observers: IntersectionObserver[] = [];
+  const isMobileViewport = () =>
+    typeof window !== "undefined" &&
+    (window.innerWidth <= 767 ||
+      (window.innerWidth <= 900 &&
+        window.matchMedia("(pointer: coarse)").matches));
 
-    slideRefs.current.forEach((el, idx) => {
-      if (!el) return;
-      const obs = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            setInViewSlides((prev) => {
-              if (prev[idx]) return prev;
-              const next: [boolean, boolean, boolean] = [...prev];
-              next[idx] = true;
-              return next;
-            });
-            obs.disconnect();
-          }
-        },
-        { threshold: 0.08 }
-      );
-      obs.observe(el);
-      observers.push(obs);
-    });
+  const goToStep = useCallback(
+    (targetIdx: number) => {
+      const clamped = Math.max(0, Math.min(count - 1, targetIdx));
+      foley.playMechanicalTick(clamped > activeIdx ? 1.08 : 0.94);
 
-    if (expRef.current) {
-      const eObs = new IntersectionObserver(
-        ([entry]) => {
-          if (entry.isIntersecting) {
-            setExpInView(true);
-            eObs.disconnect();
-          }
-        },
-        { threshold: 0.08 }
-      );
-      eObs.observe(expRef.current);
-      observers.push(eObs);
-    }
-
-    return () => observers.forEach((o) => o.disconnect());
-  }, []);
-
-  // 60fps GPU parallax & slow Ken Burns settle across all 3 full-bleed background plates
-  useEffect(() => {
-    const reduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    if (reduced) return;
-
-    let rafId = 0;
-
-    const tick = () => {
-      const vh = window.innerHeight || 800;
-      for (let i = 0; i < 3; i++) {
-        const slide = slideRefs.current[i];
-        const bg = bgRefs.current[i];
-        if (!slide || !bg) continue;
-        const rect = slide.getBoundingClientRect();
-        if (rect.bottom < -vh * 0.4 || rect.top > vh * 1.4) continue;
-
-        // Normalized progress 0 (entering bottom) -> 1 (leaving top)
-        const total = rect.height + vh;
-        const norm = Math.max(0, Math.min(1, (vh - rect.top) / Math.max(1, total)));
-        const shiftPx = (norm - 0.5) * 68;
-        const scale = 1.09 - norm * 0.075;
-        bg.style.setProperty("--d-y", `${shiftPx.toFixed(1)}px`);
-        bg.style.setProperty("--d-scale", scale.toFixed(4));
+      if (isMobileViewport()) {
+        setActiveIdx(clamped);
+        return;
       }
-      rafId = requestAnimationFrame(tick);
-    };
 
-    rafId = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(rafId);
-  }, []);
+      const track = trackRef.current;
+      if (!track) {
+        setActiveIdx(clamped);
+        return;
+      }
+      const scrollable = Math.max(1, track.offsetHeight - window.innerHeight);
+      const trackTop = track.getBoundingClientRect().top + window.scrollY;
+      const targetProgress = count === 1 ? 0 : (clamped + 0.18) / count;
+      window.scrollTo({
+        top: Math.round(trackTop + scrollable * Math.min(0.98, targetProgress)),
+        behavior: "smooth",
+      });
+    },
+    [activeIdx, count]
+  );
 
-  const jumpToChapter = (id: string) => {
-    foley.playMechanicalTick(1.08);
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
+  const jumpToChapter = (chapterId: string) => {
+    foley.playMechanicalTick(1.1);
+    document.getElementById(chapterId)?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const swipe = useTouchSwipe({
+    onSwipeLeft: () => {
+      if (activeIdx < count - 1) goToStep(activeIdx + 1);
+    },
+    onSwipeRight: () => {
+      if (activeIdx > 0) goToStep(activeIdx - 1);
+    },
+  });
+
+  useEffect(() => {
+    let rafId = 0;
+    let lastActive = 0;
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    const update = () => {
+      const track = trackRef.current;
+      if (track) {
+        const rect = track.getBoundingClientRect();
+        const vh = window.innerHeight || 800;
+
+        if (rect.top < vh * 0.45 && rect.bottom > vh * 0.35) {
+          setDocumentTheme("tone-dark");
+        }
+
+        if (!isMobileViewport()) {
+          const scrollable = Math.max(1, track.offsetHeight - vh);
+          const p = Math.max(0, Math.min(1, -rect.top / scrollable));
+
+          const rawIdx = p * count;
+          const idx = Math.min(count - 1, Math.floor(rawIdx));
+          const segProgress = Math.max(0, Math.min(1, rawIdx - idx));
+
+          if (idx !== lastActive) {
+            lastActive = idx;
+            setActiveIdx(idx);
+          }
+
+          dotFillRefs.current.forEach((fillEl, i) => {
+            if (!fillEl) return;
+            const val = i < idx ? 1 : i === idx ? segProgress : 0;
+            fillEl.style.setProperty("--seg-progress", val.toFixed(4));
+          });
+
+          if (bgRef.current && !reduced) {
+            const shiftY = (0.5 - p) * 28;
+            const scale = 1.06 - p * 0.055;
+            bgRef.current.style.setProperty("--d-y", `${shiftY.toFixed(1)}px`);
+            bgRef.current.style.setProperty("--d-scale", scale.toFixed(4));
+          }
+        }
+      }
+
+      rafId = requestAnimationFrame(update);
+    };
+
+    rafId = requestAnimationFrame(update);
+    return () => cancelAnimationFrame(rafId);
+  }, [count]);
+
+  const trackHeightVh = 100 + Math.max(1, count - 1) * 74;
+
   return (
-    <div id="dossier" ref={wrapperRef} data-section="dossier" className="relative z-[55]">
-      {/* ================================================================
-          SLIDE 01 — FULL-BLEED EDITORIAL IDENTITY, KPIS & EXPÉRIENCES
-          ================================================================ */}
-      <section
-        ref={(el) => {
-          slideRefs.current[0] = el;
-        }}
-        data-inview={inViewSlides[0]}
-        className="l7-dossier-slide l7-dossier-slide--angled-top pb-24 md:pb-32"
-      >
-        {/* Full-Bleed Background Plate 01 (Cobalt & Amber Portrait) */}
-        <div className="relative min-h-[92svh] w-full overflow-hidden">
-          <div
-            ref={(el) => {
-              bgRefs.current[0] = el;
-            }}
-            aria-hidden="true"
-            className="l7-dossier-bg"
-          >
-            <picture>
-              <source
-                media="(max-width: 767px)"
-                srcSet="/images/dossier/slide-01-identity-mobile.webp"
-              />
-              <img
-                src="/images/dossier/slide-01-identity-desktop.webp"
-                alt=""
-                className="h-full w-full object-cover object-top md:object-right-top"
-              />
-            </picture>
-          </div>
-
-          {/* Directional cinematic scrim keeping right portrait vivid & left typography razor-sharp */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[2]"
-            style={{
-              background:
-                "linear-gradient(96deg, rgba(10,12,20,0.92) 0%, rgba(10,12,20,0.76) 44%, rgba(10,12,20,0.22) 72%, rgba(10,12,20,0.36) 100%)",
-            }}
-          />
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute inset-0 z-[3]"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(10,12,20,0.52) 0%, rgba(10,12,20,0.06) 28%, rgba(10,12,20,0.42) 68%, rgba(17,18,22,1) 100%)",
-            }}
-          />
-
-          {/* Overlaid Full-Bleed Editorial Content */}
-          <div className="page-gutter relative z-[10] flex min-h-[92svh] flex-col justify-between pb-12 pt-10 md:pb-16 md:pt-14">
-            <div className="max-w-2xl">
-              <p
-                className="l7-dossier-reveal eyebrow mb-4 text-[var(--color-red-bright)]"
-                style={{ "--stagger-ms": "0ms" } as React.CSSProperties}
-              >
-                07 · DOSSIER · {DOSSIER_IDENTITY.fullName.toUpperCase()} (
-                {DOSSIER_IDENTITY.alias}) · CASABLANCA (REMOTE OK)
-              </p>
-
-              <h2
-                className="display text-[var(--color-cotton)] drop-shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
-                style={{
-                  fontSize: "clamp(54px, calc(10.5 * var(--vu)), 162px)",
-                }}
-              >
-                <span className="l7-dossier-mask block">
-                  <span className="l7-dossier-line">PARCOURS</span>
-                </span>
-                <span className="l7-dossier-mask block">
-                  <span
-                    className="l7-dossier-line text-[var(--color-red-pantone)]"
-                    style={{ transitionDelay: "120ms" }}
-                  >
-                    &amp; PALMARÈS
-                  </span>
-                </span>
-              </h2>
-
-              <p
-                className="l7-dossier-reveal mt-6 max-w-[46ch] text-[15px] leading-[1.6] text-[var(--color-cotton)]/90 drop-shadow-[0_2px_12px_rgba(0,0,0,0.7)] md:text-[17px]"
-                style={{ "--stagger-ms": "210ms" } as React.CSSProperties}
-              >
-                {DOSSIER_IDENTITY.headline}
-              </p>
-
-              {/* Direct Contact + Chapter Jump Pills */}
-              <div
-                className="l7-dossier-reveal mt-6 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[12px] tracking-[0.08em] text-[var(--color-cotton)]/85"
-                style={{ "--stagger-ms": "280ms" } as React.CSSProperties}
-              >
-                <a
-                  href={`mailto:${DOSSIER_IDENTITY.email}`}
-                  className="underline decoration-white/30 underline-offset-4 transition-colors hover:text-[var(--color-red-bright)]"
-                >
-                  {DOSSIER_IDENTITY.email}
-                </a>
-                <span className="text-white/30">·</span>
-                <a
-                  href={DOSSIER_IDENTITY.phoneHref}
-                  className="numeric underline decoration-white/30 underline-offset-4 transition-colors hover:text-[var(--color-red-bright)]"
-                >
-                  {DOSSIER_IDENTITY.phoneDisplay}
-                </a>
-              </div>
-
-              <div
-                className="l7-dossier-reveal mt-7 flex flex-wrap gap-2"
-                style={{ "--stagger-ms": "340ms" } as React.CSSProperties}
-              >
-                {CHAPTER_NAV.map((ch) => (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    onClick={() => jumpToChapter(ch.id)}
-                    className="group/ch inline-flex cursor-pointer items-center gap-2 rounded-full border border-white/20 bg-black/35 px-4 py-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-cotton)] backdrop-blur-md transition-all hover:border-[var(--color-red-pantone)] hover:bg-[var(--color-red-pantone)]"
-                  >
-                    <span className="text-[var(--color-red-bright)] transition-colors group-hover/ch:text-[var(--color-cotton)]">
-                      {ch.code}
-                    </span>
-                    <span>{ch.label}</span>
-                    <span aria-hidden="true">↓</span>
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {/* Bottom Full-Width Frosted KPI Ledger */}
-            <div className="mt-12 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-              {DOSSIER_KPIS.map((kpi, idx) => (
-                <div
-                  key={kpi.label}
-                  className={`l7-dossier-reveal l7-dossier-glass flex flex-col justify-between rounded-xl p-4 md:p-5 ${
-                    idx === DOSSIER_KPIS.length - 1
-                      ? "col-span-2 sm:col-span-1"
-                      : ""
-                  }`}
-                  style={
-                    {
-                      "--stagger-ms": `${240 + idx * 70}ms`,
-                    } as React.CSSProperties
-                  }
-                >
-                  <span className="display numeric text-[clamp(28px,3vw,44px)] leading-none text-[var(--color-cotton)]">
-                    {kpi.value}
-                  </span>
-                  <div className="mt-3">
-                    <p className="eyebrow text-[10px] text-[var(--color-red-bright)]">
-                      {kpi.label}
-                    </p>
-                    <p className="mt-1 text-[12.5px] leading-snug text-white/70">
-                      {kpi.detail}
-                    </p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
+    <section
+      id={id}
+      ref={trackRef}
+      className={`l7-dossier-track ${
+        angledVariant === "top"
+          ? "l7-dossier-track--angled-top"
+          : "l7-dossier-track--angled-alt"
+      }`}
+      style={{ "--dossier-track-h": `${trackHeightVh}vh` } as React.CSSProperties}
+    >
+      <div className="l7-dossier-sticky" {...swipe}>
+        {/* FULL-BLEED NATIVE 16:9 PHOTOGRAPH (ZERO BLUR) */}
+        <div ref={bgRef} aria-hidden="true" className="l7-dossier-bg">
+          <picture>
+            <source media="(max-width: 767px)" srcSet={mobileBg} />
+            <img
+              src={desktopBg}
+              alt=""
+              className={`h-full w-full object-cover ${bgPositionClass}`}
+            />
+          </picture>
         </div>
 
-        {/* EXPÉRIENCES PROFESSIONNELLES LEDGER (Seamless obsidian continuation) */}
+        {/* DIRECTIONAL EDITORIAL SCRIM: SHARP LEFT TYPOGRAPHY + OPEN RIGHT PORTRAIT */}
         <div
-          id="dossier-experience"
-          ref={expRef}
-          data-inview={expInView}
-          className="page-gutter relative z-[10] mt-10 md:mt-14"
-        >
-          <div className="mb-6 flex flex-col justify-between gap-2 border-b border-white/15 pb-4 sm:flex-row sm:items-end">
-            <div>
-              <p className="eyebrow text-[var(--color-red-pantone)]">
-                07.A · EXPÉRIENCE TERRAIN &amp; DIRECTION
-              </p>
-              <h3 className="display mt-1.5 text-[clamp(30px,4vw,54px)] leading-none text-[var(--color-cotton)]">
-                EXPÉRIENCES PROFESSIONNELLES
-              </h3>
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[2]"
+          style={{
+            background:
+              "linear-gradient(96deg, rgba(10,11,16,0.93) 0%, rgba(10,11,16,0.8) 44%, rgba(10,11,16,0.28) 68%, rgba(10,11,16,0.38) 100%)",
+          }}
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-[3]"
+          style={{
+            background:
+              "linear-gradient(180deg, rgba(10,11,16,0.68) 0%, rgba(10,11,16,0.08) 24%, rgba(10,11,16,0.18) 72%, rgba(10,11,16,0.88) 100%)",
+          }}
+        />
+
+        {/* FOREGROUND LAYOUT WITH STRICT HEADER & BOTTOM CLEARANCE */}
+        <div className="page-gutter relative z-[10] flex min-h-[100svh] flex-col justify-between pb-8 pt-24 md:h-full md:pb-10 md:pt-28">
+          {/* TOP CHAPTER STRIP */}
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/12 pb-3.5">
+            <div className="flex flex-wrap items-center gap-3 md:gap-4">
+              <div className="flex items-center gap-2.5">
+                <span className="h-2 w-2 rounded-full bg-[var(--color-red-pantone)] shadow-[0_0_12px_rgba(217,38,38,0.85)]" />
+                <span className="eyebrow text-[var(--color-cotton)]">
+                  {chapterCode} · {chapterLabel}
+                </span>
+              </div>
+
+              <div className="hidden items-center gap-1.5 lg:flex">
+                {CHAPTER_JUMPS.map((ch) => {
+                  const isCurrentChapter = ch.id === id;
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => jumpToChapter(ch.id)}
+                      className={`cursor-pointer rounded-full px-2.5 py-1 font-mono text-[9.5px] uppercase tracking-[0.12em] transition-colors ${
+                        isCurrentChapter
+                          ? "bg-[var(--color-red-pantone)] text-[var(--color-cotton)]"
+                          : "border border-white/15 bg-black/45 text-white/70 hover:border-white/40 hover:text-white"
+                      }`}
+                    >
+                      {ch.code} · {ch.label}
+                    </button>
+                  );
+                })}
+              </div>
             </div>
-            <span className="eyebrow numeric text-white/50">
-              04 RÔLES · 2023 – 2027 · « {DOSSIER_IDENTITY.manifesto} »
+
+            <span className="numeric rounded-full border border-white/20 bg-black/55 px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-cotton)] backdrop-blur-md">
+              {currentStr} / {totalStr}
             </span>
           </div>
 
-          <div className="divide-y divide-white/10">
-            {PROFESSIONAL_EXPERIENCE.map((exp, idx) => (
-              <article
-                key={exp.id}
-                onMouseEnter={() => foley.playHoverTick()}
-                className="l7-dossier-reveal l7-dossier-row grid gap-4 rounded-xl px-4 py-7 hover:bg-white/[0.03] md:grid-cols-12 md:gap-8 md:px-6"
-                style={
-                  {
-                    "--stagger-ms": `${idx * 85}ms`,
-                  } as React.CSSProperties
-                }
-              >
-                <div className="flex flex-col gap-1.5 md:col-span-4">
-                  <div className="flex flex-wrap items-center gap-2.5">
-                    <span className="eyebrow numeric text-[var(--color-red-pantone)]">
-                      {exp.index}
-                    </span>
-                    <span className="eyebrow numeric text-white/60">
-                      {exp.period}
-                    </span>
-                    {exp.current && (
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-red-pantone)] px-2.5 py-0.5 font-mono text-[9px] uppercase tracking-[0.12em] text-[var(--color-cotton)]">
-                        <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-cotton)]" />
-                        EN COURS
-                      </span>
-                    )}
-                  </div>
-                  <p className="heading-sm mt-1 text-[var(--color-cotton)]">
-                    {exp.organization}
-                  </p>
-                </div>
-
-                <div className="md:col-span-8">
-                  <h4 className="text-[17px] font-bold leading-snug text-[var(--color-cotton)] md:text-[19px]">
-                    {exp.role}
-                  </h4>
-                  <p className="mt-2.5 text-[14.5px] leading-[1.65] text-white/75">
-                    {exp.summary}
-                  </p>
-                  <div className="mt-4 flex flex-wrap gap-2">
-                    {exp.tags.map((tag) => (
+          {/* CENTER SINGLE-FOCUS STAGE (ONE ITEM AT A TIME, LEFT EDITORIAL ZONE) */}
+          <div className="my-auto flex items-start gap-6 py-6 md:max-w-[58%] lg:max-w-[54%]">
+            {/* DESKTOP VERTICAL PROGRESS SCRUBBER RAIL */}
+            <ul
+              aria-label={`${chapterLabel} steps`}
+              className="hidden shrink-0 flex-col gap-2 pt-2 md:flex"
+            >
+              {steps.map((step, i) => {
+                const isActive = i === activeIdx;
+                return (
+                  <li key={step.id}>
+                    <button
+                      type="button"
+                      onClick={() => goToStep(i)}
+                      aria-label={`Afficher ${step.shortLabel}`}
+                      aria-current={isActive ? "step" : undefined}
+                      className="group relative block cursor-pointer p-1"
+                    >
                       <span
-                        key={tag}
-                        className="rounded-full border border-white/15 bg-white/[0.05] px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-white/85"
+                        className="l7-scrubber-dot block group-hover:bg-white/85"
+                        data-active={isActive}
                       >
-                        {tag}
+                        <span
+                          ref={(el) => {
+                            dotFillRefs.current[i] = el;
+                          }}
+                          className="l7-scrubber-dot__fill"
+                        />
                       </span>
-                    ))}
-                  </div>
-                </div>
-              </article>
-            ))}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+
+            {/* ACTIVE STEP CONTENT WITH KINETIC ENTER TRANSITION */}
+            <div key={activeStep.id} className="l7-dossier-step-enter w-full">
+              {activeStep.render()}
+            </div>
           </div>
-        </div>
-      </section>
 
-      {/* ================================================================
-          SLIDE 02 — FULL-BLEED ON-STAGE SPOTLIGHT: PALMARÈS & DISTINCTIONS
-          ================================================================ */}
-      <section
-        id="dossier-palmares"
-        ref={(el) => {
-          slideRefs.current[1] = el;
-        }}
-        data-inview={inViewSlides[1]}
-        className="l7-dossier-slide l7-dossier-slide--angled-alt min-h-[100svh] pb-28 md:pb-36"
-      >
-        {/* Full-Bleed Background Plate 02 (Stage Victory Spotlight) */}
-        <div
-          ref={(el) => {
-            bgRefs.current[1] = el;
-          }}
-          aria-hidden="true"
-          className="l7-dossier-bg"
-        >
-          <picture>
-            <source
-              media="(max-width: 767px)"
-              srcSet="/images/dossier/slide-02-palmares-mobile.webp"
-            />
-            <img
-              src="/images/dossier/slide-02-palmares-desktop.webp"
-              alt=""
-              className="h-full w-full object-cover object-top md:object-center"
-            />
-          </picture>
-        </div>
+          {/* BOTTOM NAVIGATION & PROGRESS FOOTER */}
+          <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-4 md:pr-14">
+            <div className="flex items-center gap-3">
+              {/* MOBILE COMPACT DOT SELECTOR */}
+              <div className="flex items-center gap-1.5 md:hidden">
+                {steps.map((step, i) => (
+                  <button
+                    key={step.id}
+                    type="button"
+                    onClick={() => goToStep(i)}
+                    aria-label={step.shortLabel}
+                    className={`h-2 cursor-pointer rounded-full transition-all ${
+                      i === activeIdx
+                        ? "w-7 bg-[var(--color-red-pantone)]"
+                        : "w-2 bg-white/30"
+                    }`}
+                  />
+                ))}
+              </div>
 
-        {/* Protective editorial scrim letting full 16:9 arena spotlight shine while ledger stays razor-sharp */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[2]"
-          style={{
-            background:
-              "linear-gradient(96deg, rgba(10,10,13,0.88) 0%, rgba(10,10,13,0.68) 48%, rgba(10,10,13,0.34) 76%, rgba(10,10,13,0.62) 100%)",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[3]"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(10,10,13,0.68) 0%, rgba(10,10,13,0.12) 25%, rgba(10,10,13,0.35) 75%, rgba(10,10,13,0.94) 100%)",
-          }}
-        />
-
-        <div className="page-gutter relative z-[10]">
-          <div className="flex flex-col justify-between gap-4 border-b border-white/15 pb-8 lg:flex-row lg:items-end">
-            <div>
-              <p
-                className="l7-dossier-reveal eyebrow text-[var(--color-red-bright)]"
-                style={{ "--stagger-ms": "0ms" } as React.CSSProperties}
-              >
-                08 · DISTINCTIONS · HACKATHONS · EXCELLENCE ACADÉMIQUE
-              </p>
-              <h2
-                className="display mt-2 text-[var(--color-cotton)] drop-shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
-                style={{
-                  fontSize: "clamp(48px, calc(9.2 * var(--vu)), 146px)",
-                }}
-              >
-                <span className="l7-dossier-mask block">
-                  <span className="l7-dossier-line">PALMARÈS</span>
-                </span>
-                <span className="l7-dossier-mask block">
-                  <span
-                    className="l7-dossier-line text-[var(--color-red-pantone)]"
-                    style={{ transitionDelay: "120ms" }}
-                  >
-                    &amp; PRIX 2024–26
-                  </span>
-                </span>
-              </h2>
+              <span className="eyebrow hidden text-white/65 md:inline">
+                {activeIdx < count - 1
+                  ? `SCROLL POUR CONTINUER · ${steps[activeIdx + 1].shortLabel} ↓`
+                  : nextChapterLabel
+                  ? `FIN DU CHAPITRE · SUITE : ${nextChapterLabel} ↓`
+                  : "FIN DU DOSSIER · CONTACT ↓"}
+              </span>
             </div>
 
-            <span
-              className="l7-dossier-reveal eyebrow numeric text-white/65"
-              style={{ "--stagger-ms": "180ms" } as React.CSSProperties}
-            >
-              3× 1ER PRIX 2026 · 09 MAJEURS · 06 SÉLECTIONS
-            </span>
-          </div>
-
-          {/* 9 Major Awards Ledger overlaid cleanly over left-70% so Stage Spotlight shines on right */}
-          <div className="mt-6 max-w-4xl divide-y divide-white/12">
-            {PALMARES_MAJOR.map((award, idx) => (
-              <div
-                key={award.id}
-                onMouseEnter={() => foley.playHoverTick()}
-                className="l7-dossier-reveal l7-dossier-row grid items-center gap-3 rounded-lg px-4 py-4 hover:bg-white/[0.06] sm:grid-cols-12"
-                style={
-                  {
-                    "--stagger-ms": `${120 + idx * 55}ms`,
-                  } as React.CSSProperties
-                }
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => goToStep(activeIdx - 1)}
+                disabled={activeIdx === 0}
+                aria-label="Élément précédent"
+                className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/40 font-mono text-xs text-[var(--color-cotton)] backdrop-blur-md transition-colors hover:border-[var(--color-red-pantone)] disabled:cursor-not-allowed disabled:opacity-30"
               >
-                <div className="sm:col-span-3">
-                  <span
-                    className={`inline-block rounded-full px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] ${
-                      award.tier === "red"
-                        ? "bg-[var(--color-red-pantone)] text-[var(--color-cotton)] shadow-[0_0_24px_rgba(217,38,38,0.4)]"
-                        : award.tier === "gold"
-                        ? "border border-[var(--color-gold-micro)]/70 bg-[var(--color-gold-micro)]/18 text-[var(--color-gold-micro)]"
-                        : "border border-white/25 bg-black/40 text-white/85"
-                    }`}
-                  >
-                    {award.rank}
-                  </span>
-                </div>
+                ←
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  if (activeIdx < count - 1) {
+                    goToStep(activeIdx + 1);
+                  } else if (nextChapterId) {
+                    jumpToChapter(nextChapterId);
+                  }
+                }}
+                disabled={activeIdx === count - 1 && !nextChapterId}
+                aria-label="Élément suivant"
+                className="flex h-9 cursor-pointer items-center gap-2 rounded-full border border-white/25 bg-black/45 px-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-cotton)] backdrop-blur-md transition-colors hover:border-[var(--color-red-pantone)] hover:bg-[var(--color-red-pantone)] disabled:cursor-not-allowed disabled:opacity-30"
+              >
+                <span>
+                  {activeIdx < count - 1
+                    ? "SUIVANT"
+                    : nextChapterLabel ?? "SUITE"}
+                </span>
+                <span aria-hidden="true">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
 
-                <div className="sm:col-span-6">
-                  <p className="text-[15.5px] font-semibold leading-snug text-[var(--color-cotton)]">
-                    {award.title}
-                  </p>
-                  {award.project && (
-                    <p className="mt-0.5 font-mono text-[11px] tracking-[0.06em] text-[var(--color-taupe)]">
-                      Projet : {award.project}
-                    </p>
-                  )}
-                </div>
+export function DossierSection() {
+  /* STAGE 01 STEPS: 01 SYNTHÈSE + 04 EXPÉRIENCES (1 AT A TIME) */
+  const experienceSteps: StageStep[] = [
+    {
+      id: "identity-overview",
+      shortLabel: "PROFIL LA32",
+      render: () => (
+        <div className="space-y-6">
+          <p className="eyebrow text-[var(--color-red-bright)]">
+            01 / 05 · IDENTITÉ · {DOSSIER_IDENTITY.location.toUpperCase()}
+          </p>
 
-                <div className="sm:col-span-3 sm:text-right">
-                  <span className="eyebrow numeric text-[11px] text-white/65">
-                    {award.period}
-                  </span>
-                </div>
+          <h2
+            className="display text-[var(--color-cotton)] drop-shadow-[0_10px_32px_rgba(0,0,0,0.6)]"
+            style={{ fontSize: "clamp(46px, calc(7.4 * var(--vu)), 108px)" }}
+          >
+            <span className="block">MOUHSSINE</span>
+            <span className="block text-[var(--color-red-pantone)]">
+              LAMSIAH (LA32)
+            </span>
+          </h2>
+
+          <p className="max-w-[48ch] text-[15px] leading-[1.65] text-white/85 md:text-[16.5px]">
+            {DOSSIER_IDENTITY.headline}
+          </p>
+
+          {/* COMPACT BREATHABLE 5-KPI INLINE LEDGER */}
+          <div className="grid grid-cols-2 gap-x-6 gap-y-4 border-y border-white/15 py-4 sm:grid-cols-3 lg:grid-cols-5">
+            {DOSSIER_KPIS.map((kpi) => (
+              <div key={kpi.label} className="space-y-1">
+                <p className="display numeric text-[24px] leading-none text-[var(--color-cotton)] md:text-[28px]">
+                  {kpi.value}
+                </p>
+                <p className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[var(--color-red-bright)]">
+                  {kpi.label}
+                </p>
               </div>
             ))}
           </div>
 
-          {/* 6 Additional Selections & Hackathons */}
-          <div
-            className="l7-dossier-reveal mt-8 max-w-4xl border-t border-white/15 pt-6"
-            style={{ "--stagger-ms": "620ms" } as React.CSSProperties}
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[12px] tracking-[0.06em] text-white/80">
+            <a
+              href={`mailto:${DOSSIER_IDENTITY.email}`}
+              className="underline decoration-white/30 underline-offset-4 transition-colors hover:text-[var(--color-red-bright)]"
+            >
+              {DOSSIER_IDENTITY.email}
+            </a>
+            <span className="text-white/30">·</span>
+            <a
+              href={DOSSIER_IDENTITY.phoneHref}
+              className="numeric underline decoration-white/30 underline-offset-4 transition-colors hover:text-[var(--color-red-bright)]"
+            >
+              {DOSSIER_IDENTITY.phoneDisplay}
+            </a>
+          </div>
+        </div>
+      ),
+    },
+    ...PROFESSIONAL_EXPERIENCE.map((exp, idx) => ({
+      id: exp.id,
+      shortLabel: exp.organization.split("—")[0].trim().toUpperCase(),
+      render: () => (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <span className="eyebrow numeric text-[var(--color-red-bright)]">
+              0{idx + 2} / 05 · EXPÉRIENCE {exp.index}
+            </span>
+            <span className="eyebrow numeric text-white/60">{exp.period}</span>
+            {exp.current && (
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-red-pantone)] px-2.5 py-0.5 font-mono text-[9.5px] uppercase tracking-[0.12em] text-[var(--color-cotton)]">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-[var(--color-cotton)]" />
+                EN COURS
+              </span>
+            )}
+          </div>
+
+          <h2
+            className="display text-[var(--color-cotton)] drop-shadow-[0_10px_32px_rgba(0,0,0,0.6)]"
+            style={{ fontSize: "clamp(38px, calc(5.8 * var(--vu)), 86px)" }}
           >
-            <p className="eyebrow mb-3 text-[10px] text-white/55">
-              ÉGALEMENT SÉLECTIONNÉ &amp; FINALISTE
+            {exp.organization}
+          </h2>
+
+          <p className="text-[17px] font-bold leading-[1.35] text-[var(--color-cotton)] md:text-[20px]">
+            {exp.role}
+          </p>
+
+          <p className="max-w-[52ch] text-[15px] leading-[1.7] text-white/80">
+            {exp.summary}
+          </p>
+
+          <div className="flex flex-wrap gap-2 pt-2">
+            {exp.tags.map((tag) => (
+              <span
+                key={tag}
+                className="rounded-full border border-white/20 bg-black/45 px-3.5 py-1.5 font-mono text-[10.5px] uppercase tracking-[0.1em] text-white/90 backdrop-blur-md"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+        </div>
+      ),
+    })),
+  ];
+
+  /* STAGE 02 STEPS: 06 COMPETITIONS / HONORS — STRICTLY ONE AT A TIME */
+  const palmaresSteps: StageStep[] = PALMARES_SHOWCASE_STEPS.map(
+    (award, idx) => ({
+      id: award.id,
+      shortLabel: award.shortLabel,
+      render: () => (
+        <div className="space-y-5">
+          <div className="flex flex-wrap items-center gap-3">
+            <span
+              className={`inline-block rounded-full px-3.5 py-1 font-mono text-[10.5px] font-medium uppercase tracking-[0.14em] ${
+                award.tier === "red"
+                  ? "bg-[var(--color-red-pantone)] text-[var(--color-cotton)] shadow-[0_0_24px_rgba(217,38,38,0.45)]"
+                  : award.tier === "gold"
+                  ? "border border-[var(--color-gold-micro)]/75 bg-[var(--color-gold-micro)]/20 text-[var(--color-gold-micro)]"
+                  : "border border-white/30 bg-black/45 text-white/90"
+              }`}
+            >
+              {award.rank}
+            </span>
+            <span className="eyebrow numeric text-white/60">
+              DISTINCTION 0{idx + 1} / 0{PALMARES_SHOWCASE_STEPS.length}
+            </span>
+          </div>
+
+          <h2
+            className="display text-[var(--color-cotton)] drop-shadow-[0_10px_32px_rgba(0,0,0,0.65)]"
+            style={{ fontSize: "clamp(38px, calc(5.6 * var(--vu)), 84px)" }}
+          >
+            {award.title}
+          </h2>
+
+          <p className="font-mono text-[12px] uppercase tracking-[0.12em] text-[var(--color-red-bright)]">
+            {award.subtitle}
+          </p>
+
+          <div className="border-l-2 border-[var(--color-red-pantone)] pl-4">
+            <p className="text-[15.5px] font-semibold text-[var(--color-cotton)]">
+              {award.project}
             </p>
-            <div className="flex flex-wrap gap-2">
-              {PALMARES_ADDITIONAL.map((item) => (
+            <p className="mt-1.5 max-w-[50ch] text-[14.5px] leading-[1.68] text-white/80">
+              {award.detail}
+            </p>
+          </div>
+
+          {award.extraPills && (
+            <div className="flex flex-wrap gap-2 pt-2">
+              {award.extraPills.map((pill) => (
                 <span
-                  key={item}
-                  className="rounded-full border border-white/20 bg-black/45 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/85 backdrop-blur-md"
+                  key={pill}
+                  className="rounded-full border border-white/20 bg-black/50 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] text-white/90 backdrop-blur-md"
                 >
-                  {item}
+                  {pill}
                 </span>
               ))}
             </div>
-          </div>
+          )}
         </div>
-      </section>
+      ),
+    })
+  );
 
-      {/* ================================================================
-          SLIDE 03 — FULL-BLEED STUDIO CHIAROSCURO: FORMATIONS, LAB & STACK
-          ================================================================ */}
-      <section
-        id="dossier-craft"
-        ref={(el) => {
-          slideRefs.current[2] = el;
-        }}
-        data-inview={inViewSlides[2]}
-        className="l7-dossier-slide l7-dossier-slide--angled-top pb-28 md:pb-36"
-      >
-        {/* Full-Bleed Background Plate 03 (Chiaroscuro Studio Portrait) */}
-        <div
-          ref={(el) => {
-            bgRefs.current[2] = el;
-          }}
-          aria-hidden="true"
-          className="l7-dossier-bg"
-        >
-          <picture>
-            <source
-              media="(max-width: 767px)"
-              srcSet="/images/dossier/slide-03-craft-mobile.webp"
-            />
-            <img
-              src="/images/dossier/slide-03-craft-desktop.webp"
-              alt=""
-              className="h-full w-full object-cover object-top md:object-right-top"
-            />
-          </picture>
-        </div>
+  /* STAGE 03 STEPS: 04 FOCUSED MODULES (FORMATIONS / LAB / STACK / LANGUES) */
+  const craftSteps: StageStep[] = [
+    {
+      id: "formations-workshops",
+      shortLabel: "FORMATIONS",
+      render: () => (
+        <div className="space-y-5">
+          <p className="eyebrow text-[var(--color-red-bright)]">
+            01 / 04 · ACADÉMIE &amp; MASTERCLASSES
+          </p>
 
-        {/* Protective editorial scrim */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[2]"
-          style={{
-            background:
-              "linear-gradient(95deg, rgba(10,11,15,0.92) 0%, rgba(10,11,15,0.82) 55%, rgba(10,11,15,0.34) 82%, rgba(10,11,15,0.56) 100%)",
-          }}
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 z-[3]"
-          style={{
-            background:
-              "linear-gradient(180deg, rgba(10,11,15,0.62) 0%, rgba(10,11,15,0.16) 24%, rgba(10,11,15,0.45) 78%, rgba(10,10,13,0.98) 100%)",
-          }}
-        />
+          <h2
+            className="display text-[var(--color-cotton)]"
+            style={{ fontSize: "clamp(38px, calc(5.4 * var(--vu)), 78px)" }}
+          >
+            FORMATIONS &amp; WORKSHOPS
+          </h2>
 
-        <div className="page-gutter relative z-[10]">
-          {/* Slide 03 Header */}
-          <div className="flex flex-col justify-between gap-4 border-b border-white/15 pb-8 lg:flex-row lg:items-end">
-            <div>
-              <p
-                className="l7-dossier-reveal eyebrow text-[var(--color-red-bright)]"
-                style={{ "--stagger-ms": "0ms" } as React.CSSProperties}
-              >
-                09 · ACADÉMIE · MASTERCLASSES · R&amp;D IA · OUTILS
-              </p>
-              <h2
-                className="display mt-2 text-[var(--color-cotton)] drop-shadow-[0_12px_36px_rgba(0,0,0,0.65)]"
-                style={{
-                  fontSize: "clamp(44px, calc(8.4 * var(--vu)), 134px)",
-                }}
-              >
-                <span className="l7-dossier-mask block">
-                  <span className="l7-dossier-line">FORMATIONS,</span>
-                </span>
-                <span className="l7-dossier-mask block">
-                  <span
-                    className="l7-dossier-line text-[var(--color-red-pantone)]"
-                    style={{ transitionDelay: "120ms" }}
-                  >
-                    LAB &amp; STACK
-                  </span>
-                </span>
-              </h2>
-            </div>
-
-            <span
-              className="l7-dossier-reveal eyebrow numeric text-white/55"
-              style={{ "--stagger-ms": "180ms" } as React.CSSProperties}
-            >
-              CCA L&apos;UZINE · FSBM · WORKSHOPS · PIPELINE IA
-            </span>
-          </div>
-
-          {/* Formations & Workshops (3 Frosted Glass Cards) */}
-          <div className="mt-10 grid gap-5 md:grid-cols-3">
-            {EDUCATION_AND_WORKSHOPS.map((edu, idx) => (
-              <article
+          <div className="space-y-4">
+            {EDUCATION_AND_WORKSHOPS.map((edu) => (
+              <div
                 key={edu.id}
-                onMouseEnter={() => foley.playHoverTick()}
-                className="l7-dossier-reveal l7-dossier-glass flex flex-col justify-between rounded-xl p-6"
-                style={
-                  {
-                    "--stagger-ms": `${120 + idx * 80}ms`,
-                  } as React.CSSProperties
-                }
+                className="border-l-2 border-[var(--color-red-pantone)] pl-4"
               >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="eyebrow numeric text-[var(--color-red-bright)]">
-                      {edu.index}
-                    </span>
-                    <span className="eyebrow numeric text-[10px] text-white/55">
-                      {edu.period}
-                    </span>
-                  </div>
-                  <h3 className="heading-sm mt-4 text-[var(--color-cotton)]">
-                    {edu.title}
-                  </h3>
-                  <p className="mt-2 text-[14px] leading-relaxed text-white/75">
-                    {edu.institution}
-                  </p>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--color-red-bright)]">
+                    {edu.index}
+                  </span>
+                  <span className="font-mono text-[10.5px] uppercase tracking-[0.12em] text-white/60">
+                    {edu.period}
+                  </span>
                 </div>
+                <h3 className="mt-1 text-[15.5px] font-bold leading-snug text-[var(--color-cotton)]">
+                  {edu.title}
+                </h3>
+                <p className="mt-0.5 text-[13px] leading-relaxed text-white/75">
+                  {edu.institution}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "lab-rd-ia",
+      shortLabel: "LAB & R&D IA",
+      render: () => (
+        <div className="space-y-4">
+          <p className="eyebrow text-[var(--color-red-bright)]">
+            02 / 04 · 06 PROTOTYPES FULL-STACK &amp; IA
+          </p>
 
-                <div className="mt-5 flex flex-wrap gap-1.5 border-t border-white/10 pt-4">
-                  {edu.tags.map((tag) => (
+          <h2
+            className="display text-[var(--color-cotton)]"
+            style={{ fontSize: "clamp(36px, calc(5.2 * var(--vu)), 74px)" }}
+          >
+            LAB &amp; R&amp;D IA
+          </h2>
+
+          <div className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
+            {RD_AND_FEATURED_LAB.map((item) => (
+              <div
+                key={item.id}
+                className="border-t border-white/15 pt-2.5"
+              >
+                <span className="block font-mono text-[9px] uppercase tracking-[0.13em] text-[var(--color-red-bright)]">
+                  {item.badge}
+                </span>
+                <h3 className="mt-0.5 text-[14px] font-bold text-[var(--color-cotton)]">
+                  {item.name}
+                </h3>
+                <p className="mt-0.5 text-[12px] leading-[1.48] text-white/75">
+                  {item.summary}
+                </p>
+              </div>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "stack-pipeline",
+      shortLabel: "STACK & IA",
+      render: () => (
+        <div className="space-y-4">
+          <p className="eyebrow text-[var(--color-red-bright)]">
+            03 / 04 · OUTILS DE PRODUCTION
+          </p>
+
+          <h2
+            className="display text-[var(--color-cotton)]"
+            style={{ fontSize: "clamp(38px, calc(5.4 * var(--vu)), 76px)" }}
+          >
+            STACK &amp; PIPELINE IA
+          </h2>
+
+          <div className="space-y-4">
+            {STACK_GROUPS.map((group) => (
+              <div key={group.id}>
+                <p className="eyebrow mb-2 text-[10px] text-[var(--color-red-bright)]">
+                  {group.label}
+                </p>
+                <div className="flex flex-wrap gap-1.5">
+                  {group.items.map((tool) => (
                     <span
-                      key={tag}
-                      className="rounded-full border border-white/15 bg-white/[0.06] px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.08em] text-white/85"
+                      key={tool}
+                      className="rounded-full border border-white/20 bg-black/45 px-3 py-1 font-mono text-[10.5px] uppercase tracking-[0.08em] text-[var(--color-cotton)] backdrop-blur-md"
                     >
-                      {tag}
+                      {tool}
                     </span>
                   ))}
                 </div>
-              </article>
+              </div>
+            ))}
+          </div>
+        </div>
+      ),
+    },
+    {
+      id: "languages-contact",
+      shortLabel: "LANGUES",
+      render: () => (
+        <div className="space-y-6">
+          <p className="eyebrow text-[var(--color-red-bright)]">
+            04 / 04 · DISPONIBILITÉ INTERNATIONALE
+          </p>
+
+          <h2
+            className="display text-[var(--color-cotton)]"
+            style={{ fontSize: "clamp(40px, calc(6 * var(--vu)), 86px)" }}
+          >
+            LANGUES &amp; CONTACT DIRECT
+          </h2>
+
+          <div className="grid gap-5 sm:grid-cols-3">
+            {LANGUAGES_LIST.map((lang) => (
+              <div
+                key={lang.language}
+                className="border-l-2 border-[var(--color-red-pantone)] pl-3.5"
+              >
+                <p className="text-[16px] font-bold text-[var(--color-cotton)]">
+                  {lang.language}
+                </p>
+                <p className="mt-0.5 font-mono text-[10.5px] uppercase tracking-[0.12em] text-[var(--color-red-bright)]">
+                  {lang.level}
+                </p>
+                <p className="mt-1 text-[12.5px] text-white/70">{lang.detail}</p>
+              </div>
             ))}
           </div>
 
-          {/* Lab Full-Stack & R&D IA + Stack Technique & Langues */}
-          <div className="mt-12 grid gap-10 lg:grid-cols-12">
-            <div className="lg:col-span-6">
-              <div className="mb-5 flex items-baseline justify-between border-b border-white/15 pb-3">
-                <h3 className="display text-[clamp(24px,2.6vw,36px)] leading-none text-[var(--color-cotton)]">
-                  LAB FULL-STACK &amp; R&amp;D IA
-                </h3>
-                <span className="eyebrow numeric text-white/50">
-                  06 PROJETS
-                </span>
-              </div>
-
-              <div className="grid gap-3.5 sm:grid-cols-2">
-                {RD_AND_FEATURED_LAB.map((item, idx) => (
-                  <article
-                    key={item.id}
-                    onMouseEnter={() => foley.playHoverTick()}
-                    className="l7-dossier-reveal l7-dossier-glass rounded-xl p-4"
-                    style={
-                      {
-                        "--stagger-ms": `${220 + idx * 55}ms`,
-                      } as React.CSSProperties
-                    }
-                  >
-                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--color-red-bright)]">
-                      {item.badge}
-                    </span>
-                    <h4 className="mt-1.5 text-[15px] font-bold text-[var(--color-cotton)]">
-                      {item.name}
-                    </h4>
-                    <p className="mt-1.5 text-[13px] leading-relaxed text-white/75">
-                      {item.summary}
-                    </p>
-                  </article>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex flex-col justify-between gap-8 lg:col-span-6">
-              <div>
-                <div className="mb-5 flex items-baseline justify-between border-b border-white/15 pb-3">
-                  <h3 className="display text-[clamp(24px,2.6vw,36px)] leading-none text-[var(--color-cotton)]">
-                    STACK, 3D &amp; PIPELINE IA
-                  </h3>
-                  <span className="eyebrow numeric text-white/50">
-                    OUTILS DE PRODUCTION
-                  </span>
-                </div>
-
-                <div className="space-y-5">
-                  {STACK_GROUPS.map((group, idx) => (
-                    <div
-                      key={group.id}
-                      className="l7-dossier-reveal"
-                      style={
-                        {
-                          "--stagger-ms": `${260 + idx * 80}ms`,
-                        } as React.CSSProperties
-                      }
-                    >
-                      <p className="eyebrow mb-2.5 text-[10px] text-[var(--color-red-bright)]">
-                        {group.label}
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {group.items.map((tool) => (
-                          <span
-                            key={tool}
-                            className="rounded-full border border-white/20 bg-black/45 px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] text-[var(--color-cotton)] backdrop-blur-md transition-colors hover:border-[var(--color-red-pantone)] hover:bg-[var(--color-red-pantone)]/20"
-                          >
-                            {tool}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div
-                className="l7-dossier-reveal l7-dossier-glass rounded-xl p-5"
-                style={{ "--stagger-ms": "460ms" } as React.CSSProperties}
+          <div className="border-t border-white/15 pt-5 text-[14px] text-white/80">
+            <p className="eyebrow text-[10px] text-white/55">
+              {DOSSIER_IDENTITY.location.toUpperCase()}
+            </p>
+            <div className="mt-2.5 flex flex-wrap items-center gap-x-4 gap-y-2 font-mono text-[12.5px]">
+              <a
+                href={`mailto:${DOSSIER_IDENTITY.email}`}
+                className="underline decoration-white/30 underline-offset-4 transition-colors hover:text-[var(--color-red-bright)]"
               >
-                <p className="eyebrow mb-3.5 text-[10px] text-[var(--color-red-bright)]">
-                  LANGUES
-                </p>
-                <div className="grid gap-3 sm:grid-cols-3">
-                  {LANGUAGES_LIST.map((lang) => (
-                    <div
-                      key={lang.language}
-                      className="border-l-2 border-[var(--color-red-pantone)] pl-3"
-                    >
-                      <p className="text-[14px] font-bold text-[var(--color-cotton)]">
-                        {lang.language}
-                      </p>
-                      <p className="font-mono text-[10px] uppercase tracking-[0.12em] text-white/65">
-                        {lang.level}
-                      </p>
-                      <p className="mt-0.5 text-[12px] text-white/60">
-                        {lang.detail}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
+                {DOSSIER_IDENTITY.email}
+              </a>
+              <span className="text-white/30">·</span>
+              <a
+                href={DOSSIER_IDENTITY.phoneHref}
+                className="numeric underline decoration-white/30 underline-offset-4 transition-colors hover:text-[var(--color-red-bright)]"
+              >
+                {DOSSIER_IDENTITY.phoneDisplay}
+              </a>
             </div>
           </div>
         </div>
-      </section>
+      ),
+    },
+  ];
+
+  return (
+    <div data-section="dossier" className="relative z-[55]">
+      <StickyDossierStage
+        id="dossier"
+        chapterCode="07"
+        chapterLabel="PARCOURS & EXPÉRIENCES"
+        desktopBg="/images/dossier/slide-01-identity-desktop.webp"
+        mobileBg="/images/dossier/slide-01-identity-mobile.webp"
+        bgPositionClass="object-top md:object-right-top"
+        angledVariant="top"
+        steps={experienceSteps}
+        nextChapterId="dossier-palmares"
+        nextChapterLabel="PALMARÈS"
+      />
+
+      <StickyDossierStage
+        id="dossier-palmares"
+        chapterCode="08"
+        chapterLabel="PALMARÈS & DISTINCTIONS"
+        desktopBg="/images/dossier/slide-02-palmares-desktop.webp"
+        mobileBg="/images/dossier/slide-02-palmares-mobile.webp"
+        bgPositionClass="object-top md:object-center"
+        angledVariant="alt"
+        steps={palmaresSteps}
+        nextChapterId="dossier-craft"
+        nextChapterLabel="LAB & STACK"
+      />
+
+      <StickyDossierStage
+        id="dossier-craft"
+        chapterCode="09"
+        chapterLabel="FORMATIONS, LAB & STACK"
+        desktopBg="/images/dossier/slide-03-craft-desktop.webp"
+        mobileBg="/images/dossier/slide-03-craft-mobile.webp"
+        bgPositionClass="object-top md:object-right-top"
+        angledVariant="top"
+        steps={craftSteps}
+        nextChapterId="contact"
+        nextChapterLabel="CONTACT"
+      />
     </div>
   );
 }

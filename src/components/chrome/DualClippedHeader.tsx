@@ -37,7 +37,8 @@ export function DualClippedHeader({
         </TransitionLink>
 
         <div
-          className="pointer-events-none fixed left-1/2 top-0 z-50 -translate-x-1/2 py-7 md:py-9"
+          data-nav-wordmark
+          className="pointer-events-none fixed left-1/2 top-0 z-50 -translate-x-1/2 py-7 transition-all duration-500 md:py-9"
           style={{
             transform: "translateX(-50%) scale(calc(1 - var(--wipe, 0) * 0.18))",
           }}
@@ -71,7 +72,8 @@ export function DualClippedHeader({
         </div>
 
         <div
-          className="fixed left-1/2 top-0 -translate-x-1/2 py-7 md:py-9"
+          data-nav-wordmark
+          className="fixed left-1/2 top-0 -translate-x-1/2 py-7 transition-all duration-500 md:py-9"
           style={{
             transform: "translateX(-50%) scale(calc(1 - var(--wipe, 0) * 0.18))",
           }}

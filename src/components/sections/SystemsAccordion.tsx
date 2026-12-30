@@ -53,17 +53,17 @@ export function SystemsAccordion() {
         id="systems"
         ref={sectionRef}
         data-section="systems"
-        className="l7-systems-section page-gutter flex flex-col justify-between gap-10 py-14 md:py-[min(52px,calc(4.2*var(--vu)))]"
+        className="l7-systems-section page-gutter flex flex-col justify-between gap-6 pb-12 pt-24 md:pb-12 md:pt-28"
       >
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
-            <p className="eyebrow mb-2 text-[var(--color-red-pantone)]">
+            <p className="eyebrow mb-2.5 text-[var(--color-red-pantone)]">
               05 · DIGITAL PRODUCTS, 3D &amp; AI ENGINEERING
             </p>
             <h2
               className="display text-[var(--color-obsidian)]"
               style={{
-                fontSize: "clamp(44px, calc(9.8 * var(--vu)), 164px)",
+                fontSize: "clamp(40px, calc(7.6 * var(--vu)), 120px)",
               }}
             >
               SYSTEMS THAT{" "}
@@ -77,7 +77,7 @@ export function SystemsAccordion() {
         </div>
 
         <div
-          className="flex flex-col gap-3 md:h-[clamp(290px,calc(27*var(--vu)),390px)] md:flex-row md:gap-2"
+          className="flex flex-col gap-3 md:h-[clamp(230px,calc(22*var(--vu)),320px)] md:flex-row md:gap-2"
           role="list"
           aria-label="Digital products and systems"
         >
@@ -179,17 +179,17 @@ export function SystemsAccordion() {
           })}
         </div>
 
-        <div className="flex flex-col items-start justify-between gap-6 border-t border-[var(--color-obsidian)]/15 pt-6 md:flex-row md:items-center md:gap-12">
-          <div className="max-w-[260px]">
+        <div className="flex flex-col items-start justify-between gap-5 border-t border-[var(--color-obsidian)]/15 pt-5 md:flex-row md:items-center md:gap-8 md:pr-16">
+          <div className="max-w-[290px] shrink-0">
             <p className="eyebrow text-[var(--color-red-pantone)]">
               {activeItem.index} / 05 · {activeItem.year}
             </p>
-            <h3 className="heading-sm mt-1 text-[var(--color-obsidian)]">
+            <h3 className="heading-sm mt-1.5 text-[var(--color-obsidian)]">
               {activeItem.name}
             </h3>
           </div>
 
-          <p className="max-w-lg text-[15px] leading-[1.55] text-[var(--color-obsidian)]/85">
+          <p className="max-w-lg text-[14.5px] leading-[1.55] text-[var(--color-obsidian)]/85">
             {activeItem.description}
           </p>
 

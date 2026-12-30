@@ -3,7 +3,7 @@
 import React from "react";
 import { foley } from "@/lib/foleyAudio";
 
-type PillVariant = "cotton" | "obsidian" | "red-hero";
+type PillVariant = "cotton" | "obsidian" | "red-hero" | "obsidian-hero";
 
 interface RisingDomePillProps {
   children: React.ReactNode;
@@ -28,6 +28,12 @@ const VARIANT_STYLES: Record<
   obsidian: {
     container:
       "px-8 py-4 text-[14px] bg-[var(--color-obsidian)] text-[var(--color-cotton)] hover:shadow-[0_12px_34px_-12px_rgba(217,38,38,0.5)]",
+    dome: "bg-[var(--color-red-pantone)]",
+    label: "group-hover/btn:text-[var(--color-cotton)]",
+  },
+  "obsidian-hero": {
+    container:
+      "px-10 py-[18px] md:px-14 md:py-6 text-[16px] md:text-[19px] bg-[var(--color-obsidian)] text-[var(--color-cotton)] hover:shadow-[0_16px_42px_-12px_rgba(217,38,38,0.55)]",
     dome: "bg-[var(--color-red-pantone)]",
     label: "group-hover/btn:text-[var(--color-cotton)]",
   },

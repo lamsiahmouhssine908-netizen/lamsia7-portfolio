@@ -334,7 +334,7 @@ export function QuotePolaroids() {
         className="pointer-events-none sticky top-0 z-[65] -mb-[100svh] h-[100svh] w-full"
       />
 
-      <div className="sticky top-0 z-[30] grid h-[100svh] place-items-center px-6 text-center">
+      <div className="sticky top-0 z-[30] grid h-[100svh] place-items-center px-6 pt-20 text-center max-md:relative max-md:h-auto max-md:pb-10 max-md:pt-28 md:pt-24">
         <div className="flex max-w-[980px] flex-col items-center">
           <svg
             viewBox="0 0 36 28"
@@ -351,8 +351,8 @@ export function QuotePolaroids() {
           <h2
             className="display select-none text-[var(--color-cotton)]"
             style={{
-              fontSize: "clamp(46px, calc(9.2 * var(--vu)), 138px)",
-              lineHeight: 0.92,
+              fontSize: "clamp(44px, calc(8.8 * var(--vu)), 134px)",
+              lineHeight: 0.98,
             }}
           >
             <span className="block">MORE THAN PIXELS.</span>
@@ -368,13 +368,13 @@ export function QuotePolaroids() {
             feed.
           </p>
 
-          <span className="eyebrow mt-6 text-[var(--color-cotton)]/60">
+          <span className="eyebrow mt-6 text-[var(--color-cotton)]/70">
             SCROLL TO REVEAL · DRAG POLAROIDS FREELY
           </span>
         </div>
       </div>
 
-      <div className="pointer-events-none sticky top-0 z-[60] -mt-[100svh] grid h-[100svh] place-items-center overflow-hidden max-md:relative max-md:mt-0 max-md:h-auto max-md:py-16">
+      <div className="pointer-events-none sticky top-0 z-[60] -mt-[100svh] grid h-[100svh] place-items-center overflow-hidden max-md:relative max-md:mt-0 max-md:h-auto max-md:pb-20 max-md:pt-4">
         <div className="grid place-items-center max-md:flex max-md:flex-col max-md:gap-8">
           {POLAROID_STACK.map((item) => (
             <DraggablePolaroid
