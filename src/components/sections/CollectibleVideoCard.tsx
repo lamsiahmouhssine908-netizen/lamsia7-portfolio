@@ -78,7 +78,8 @@ export function CollectibleVideoCard({
   const flipStageRef = useRef<HTMLDivElement>(null);
   const flipBackdropRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
-  const rafRef = useRef<number>(0);
+  const openRafRef = useRef<number>(0);
+  const closeRafRef = useRef<number>(0);
 
   const [portalMounted, setPortalMounted] = useState(false);
   const [closing, setClosing] = useState(false);
@@ -197,12 +198,12 @@ export function CollectibleVideoCard({
         const eased = easeEditorial(raw);
         applyFlipFrame(eased, originRect);
         if (raw < 1) {
-          rafRef.current = requestAnimationFrame(step);
+          openRafRef.current = requestAnimationFrame(step);
         }
       };
 
       applyFlipFrame(0, originRect);
-      rafRef.current = requestAnimationFrame(step);
+      openRafRef.current = requestAnimationFrame(step);
     }
 
     const playTimer = window.setTimeout(() => {
@@ -226,11 +227,17 @@ export function CollectibleVideoCard({
     window.addEventListener("resize", onResize);
 
     return () => {
-      cancelAnimationFrame(rafRef.current);
+      cancelAnimationFrame(openRafRef.current);
       window.clearTimeout(playTimer);
       window.removeEventListener("resize", onResize);
     };
   }, [portalMounted, isOpen, closing, originRect, applyFlipFrame]);
+
+  useEffect(() => {
+    return () => {
+      cancelAnimationFrame(closeRafRef.current);
+    };
+  }, []);
 
   const handleTriggerClose = useCallback(() => {
     if (!portalMounted || closing) return;
@@ -272,7 +279,7 @@ export function CollectibleVideoCard({
       applyFlipFrame(eased, landingRect);
 
       if (raw < 1) {
-        rafRef.current = requestAnimationFrame(step);
+        closeRafRef.current = requestAnimationFrame(step);
       } else {
         setPortalMounted(false);
         setClosing(false);
@@ -280,8 +287,9 @@ export function CollectibleVideoCard({
       }
     };
 
-    cancelAnimationFrame(rafRef.current);
-    rafRef.current = requestAnimationFrame(step);
+    cancelAnimationFrame(openRafRef.current);
+    cancelAnimationFrame(closeRafRef.current);
+    closeRafRef.current = requestAnimationFrame(step);
   }, [portalMounted, closing, originRect, applyFlipFrame, onClose]);
 
   useEffect(() => {

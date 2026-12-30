@@ -9,7 +9,7 @@ import {
 
 const MASCOT_URL = "/brand/mascot-sticker.png";
 const MIN_DISPLAY_MS = 950;
-const SAFETY_TIMEOUT_MS = 6500;
+const SAFETY_TIMEOUT_MS = 8500;
 
 export function Preloader() {
   const {
@@ -48,9 +48,9 @@ export function Preloader() {
         ? 100
         : Math.min(
             100,
-            (buckets.clip1 * 0.65 +
-              buckets.mascot * 0.15 +
-              buckets.fonts * 0.2) *
+            (buckets.clip1 * 0.7 +
+              buckets.mascot * 0.12 +
+              buckets.fonts * 0.18) *
               100
           );
     };

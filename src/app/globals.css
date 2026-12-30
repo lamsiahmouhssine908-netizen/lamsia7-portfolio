@@ -501,12 +501,12 @@ html[data-footer-active="true"] [data-nav-logo] {
 }
 
 /* =========================================================
-   HOME STAGE, DUAL-BUFFER HERO & CHAR REVEAL
+   HOME STAGE, SCROLL-SCRUB HERO & CHAR REVEAL
    ========================================================= */
 .l7-home-stage {
   position: relative;
   width: 100%;
-  height: calc(150vh * var(--sig-n, 5));
+  height: calc(150vh * var(--sig-n, 5) + 320vh);
 }
 
 .l7-pin-pane {
@@ -515,6 +515,10 @@ html[data-footer-active="true"] [data-nav-logo] {
   width: 100%;
   height: 100svh;
   overflow: hidden;
+}
+
+.l7-hero-mobile-track {
+  display: contents;
 }
 
 .l7-hero-window {
@@ -551,6 +555,17 @@ html[data-footer-active="true"] [data-nav-logo] {
 .l7-hero-media-settle[data-revealed="true"] {
   opacity: 1;
   transform: scale(1);
+}
+
+.l7-hero-scrub-video {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  object-position: 50% 42%;
+  background-color: #111216;
+  transform: translateZ(0);
 }
 
 .l7-dual-video {
@@ -782,7 +797,6 @@ html[data-footer-active="true"] [data-nav-logo] {
   left: 0;
   transform-style: preserve-3d;
   will-change: transform, width, height;
-  filter: drop-shadow(0 38px 85px rgba(0, 0, 0, 0.72));
 }
 
 .l7-flip-face--front {
@@ -790,7 +804,9 @@ html[data-footer-active="true"] [data-nav-logo] {
   inset: 0;
   border-radius: 4%;
   overflow: hidden;
+  pointer-events: none;
   backface-visibility: hidden;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.65);
   opacity: clamp(0, calc(90 - var(--open-ry, 0)), 1);
 }
 
@@ -801,6 +817,7 @@ html[data-footer-active="true"] [data-nav-logo] {
   overflow: hidden;
   background-color: #09090c;
   border: calc(1px / var(--open-scale, 1)) solid rgba(255, 255, 255, 0.16);
+  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.72);
   transform: rotateY(180deg);
   backface-visibility: hidden;
   opacity: clamp(0, calc(var(--open-ry, 0) - 90), 1);
@@ -1206,6 +1223,113 @@ html[data-footer-active="true"] [data-nav-logo] {
 }
 
 /* =========================================================
+   FULL-BLEED DOSSIER SLIDES, PARALLAX & REVEAL CHOREOGRAPHY
+   ========================================================= */
+.l7-dossier-slide {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--color-obsidian);
+  color: var(--color-cotton);
+}
+
+.l7-dossier-slide--angled-top {
+  clip-path: polygon(0 3.4vw, 100% 0, 100% 100%, 0 100%);
+  margin-top: -3.4vw;
+  padding-top: calc(3.4vw + 5.5rem);
+}
+
+.l7-dossier-slide--angled-alt {
+  clip-path: polygon(0 0, 100% 3vw, 100% 100%, 0 100%);
+  margin-top: -3vw;
+  padding-top: calc(3vw + 5.5rem);
+}
+
+.l7-dossier-bg {
+  position: absolute;
+  inset: -6% 0;
+  z-index: 0;
+  pointer-events: none;
+  transform: translate3d(0, var(--d-y, 0px), 0) scale(var(--d-scale, 1.05));
+  will-change: transform;
+}
+
+.l7-dossier-mask {
+  overflow: hidden;
+}
+
+.l7-dossier-line {
+  display: block;
+  transform: translate3d(0, 108%, 0);
+  opacity: 0;
+  transition:
+    transform 880ms var(--ease-reveal),
+    opacity 620ms var(--ease-ui);
+  will-change: transform, opacity;
+}
+
+[data-inview="true"] .l7-dossier-line {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+.l7-dossier-reveal {
+  opacity: 0;
+  transform: translate3d(0, 26px, 0);
+  transition:
+    transform 760ms var(--ease-reveal),
+    opacity 640ms var(--ease-ui);
+  transition-delay: var(--stagger-ms, 0ms);
+  will-change: transform, opacity;
+}
+
+[data-inview="true"] .l7-dossier-reveal {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.l7-dossier-row {
+  position: relative;
+  transition:
+    background-color 280ms var(--ease-ui),
+    border-color 280ms var(--ease-ui),
+    transform 320ms var(--ease-reveal);
+}
+
+.l7-dossier-row::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 18%;
+  bottom: 18%;
+  width: 2px;
+  background-color: var(--color-red-pantone);
+  transform: scaleY(0);
+  transform-origin: center;
+  transition: transform 320ms var(--ease-reveal);
+}
+
+.l7-dossier-row:hover::before {
+  transform: scaleY(1);
+}
+
+.l7-dossier-glass {
+  background-color: rgba(17, 18, 22, 0.62);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(248, 247, 243, 0.12);
+  transition:
+    border-color 280ms var(--ease-ui),
+    background-color 280ms var(--ease-ui),
+    transform 320ms var(--ease-reveal);
+}
+
+.l7-dossier-glass:hover {
+  border-color: rgba(217, 38, 38, 0.48);
+  background-color: rgba(17, 18, 22, 0.78);
+  transform: translate3d(0, -3px, 0);
+}
+
+/* =========================================================
    STEPPED-GLASS FOOTER
    ========================================================= */
 .l7-footer {
@@ -1280,11 +1404,21 @@ html[data-footer-active="true"] [data-nav-logo] {
     overflow: visible;
   }
 
-  .l7-hero-window {
+  .l7-hero-mobile-track {
+    display: block;
     position: relative;
+    width: 100%;
+    height: 235svh;
+    background-color: var(--color-obsidian);
+  }
+
+  .l7-hero-window {
+    position: sticky;
+    top: 0;
+    height: 100svh;
     min-height: 100svh;
     transform: none !important;
-    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 8vw), 0 100%);
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 6vw), 0 100%);
   }
 
   .l7-hero-window__content {
@@ -1351,7 +1485,10 @@ html[data-footer-active="true"] [data-nav-logo] {
 @media (prefers-reduced-motion: reduce) {
   .l7-char,
   .l7-hero-media-settle,
-  .l7-signature-gated {
+  .l7-signature-gated,
+  .l7-dossier-line,
+  .l7-dossier-reveal,
+  .l7-dossier-bg {
     opacity: 1 !important;
     transform: none !important;
     stroke-dashoffset: 0 !important;

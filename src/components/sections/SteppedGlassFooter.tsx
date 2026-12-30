@@ -15,6 +15,7 @@ const FOOTER_LINKS = [
   { label: "CAMPAIGNS", href: "/#campaigns" },
   { label: "SYSTEMS", href: "/#systems" },
   { label: "CULTURE", href: "/#culture" },
+  { label: "DOSSIER", href: "/#dossier" },
   { label: "INQUIRIES", href: "#contact" },
 ];
 
@@ -168,10 +169,16 @@ export function SteppedGlassFooter() {
                   GH
                 </a>
               </div>
-              <p className="font-mono text-[10px] leading-relaxed text-white/40">
-                © 2026 Mouhssine Lamsiah
+              <p className="font-mono text-[10px] leading-relaxed text-white/45">
+                © 2026 Mouhssine Lamsiah (LA32)
                 <br />
-                Casablanca · Direction &amp; Code
+                Casablanca ·{" "}
+                <a
+                  href="tel:+212780024018"
+                  className="numeric hover:text-[var(--color-red-pantone)]"
+                >
+                  +212 780 024 018
+                </a>
               </p>
             </div>
           </div>

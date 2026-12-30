@@ -9,10 +9,8 @@
 ## Optional Project Videos & Photos to Drop In (Editorial Fallbacks Already Active)
 Every slot below already renders a bespoke editorial Swiss graphic fallback if the file is not yet present — so the site builds and deploys immediately even before adding heavy videos.
 
-### 1. Videos (`public/videos/`) — Compress with FFmpeg (`-crf 24 -movflags +faststart`)
-- `hero-01-plaza.mp4` — Clip 1 (Plaza sequence, muted `-an`)
-- `hero-02-statue.mp4` — Clip 2 (Statue ascent, muted `-an`)
-- `hero-03-clouds.mp4` — Clip 3 (Clouds / Sky-Mound, muted `-an`)
+### 1. Videos (`public/videos/`) — Faststart MP4s
+- `hero-master.mp4` — Seamless stitched 3-scene Hero film (Plaza → Statue → Clouds, HD `-crf 19 -g 4 -bf 0 -movflags +faststart -an`, 100% scroll-scrubbed)
 - `ain-saiss.mp4` — Aïn Saïss Citron 12s commercial (with audio)
 - `valencia-pfe.mp4` — Valencia CCA PFE commercial (with audio)
 - `saga-reel.mp4` — Saga Communication showreel

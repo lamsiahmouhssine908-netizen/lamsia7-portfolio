@@ -20,6 +20,7 @@ const ROW_TWO = [
   { label: "CAMPAIGNS", href: "/#campaigns" },
   { label: "SYSTEMS", href: "/#systems" },
   { label: "CULTURE", href: "/#culture" },
+  { label: "DOSSIER", href: "/#dossier" },
   { label: "CONTACT", href: "/#contact" },
 ];
 
@@ -152,7 +153,7 @@ export function NavigationDrawer({ open, onClose }: NavigationDrawerProps) {
         </div>
 
         <p className="eyebrow text-[rgba(248,247,243,0.45)]">
-          © 2026 MOUHSSINE LAMSIAH · EDITION 2026 · CASABLANCA
+          © 2026 MOUHSSINE LAMSIAH (LA32) · EDITION 2026 · CASABLANCA
         </p>
       </div>
     </nav>

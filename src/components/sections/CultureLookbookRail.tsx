@@ -212,7 +212,7 @@ export function CultureLookbookRail() {
 
             <div className="page-gutter flex items-center justify-between pt-2 text-[var(--color-taupe-deep)]">
               <span className="eyebrow">
-                CTRLART-FSBM · CCA L&apos;UZINE · FIAV
+                CTRLART-FSBM · UH2C · UM6P EXPLORER
               </span>
               <span className="eyebrow">
                 DRAG HORIZONTALLY · OR SWITCH TO 35MM LIGHTBOX

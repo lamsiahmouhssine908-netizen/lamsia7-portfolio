@@ -75,8 +75,8 @@ export const POLAROID_STACK: PolaroidItem[] = [
   },
   {
     id: "pol-03",
-    caption: "35MM LIGHTBOX — STUDIO PROCESS",
-    tag: "03 · FILM & STRATEGY",
+    caption: "CHIAROSCURO STUDIO — CASABLANCA '26",
+    tag: "03 · FILM & PORTRAIT",
     src: "/images/polaroids/lightbox-process.webp",
     baseX: -1,
     rotateDeg: 4,
@@ -466,19 +466,19 @@ export const SELECTED_CAMPAIGNS: CampaignProject[] = [
     slug: "saga-agency-mix",
     index: "06",
     brand: "Saga Agency Reel",
-    client: "Saga Communication (4-Month Tenure)",
+    client: "Saga Communication, Casablanca",
     location: "Casablanca, MA",
-    role: "Strategic Marketer & Designer",
-    year: "2026",
+    role: "Graphic Design, Content & Strategic Marketing",
+    year: "2026–27",
     shortDesc:
-      "Agency brand work across Sela Plaza, Oasis Café, Kool Smoothie, Sidi Harazem, and Afriquia — uniting strategy and rapid visual craft.",
+      "Multi-brand agency production across 8 active accounts — Aïn Saïss, Sidi Harazem, Afriquia, AutoGo, Texaco, Sela Park Casablanca, Oasis Café & Kool Smoothie.",
     mediaType: "video",
     mediaSrc: "/videos/saga-reel.mp4",
     posterSrc: "/images/campaigns/saga-mix.webp",
     accentHex: "#D92626",
     metrics: [
-      { label: "ACCOUNTS", value: "6+ BRANDS" },
-      { label: "TENURE", value: "4 MONTHS" },
+      { label: "ACCOUNTS", value: "8 BRANDS" },
+      { label: "TENURE", value: "NOV 26 – MAR 27" },
       { label: "DISCIPLINES", value: "STRATEGY & CRAFT" },
     ],
     slides: [
@@ -488,16 +488,16 @@ export const SELECTED_CAMPAIGNS: CampaignProject[] = [
         label: "STRATEGIC PLANNING",
         headline: "STRATÉGIE MARKETING & BRIEFS",
         caption:
-          "Positioning architectures, brand archetypes, and social calendars engineered for real Moroccan retail and FMCG clients.",
+          "Positioning architectures, brand archetypes, and editorial calendars engineered for real Moroccan retail, energy, and FMCG clients.",
         imageSrc: "/images/decks/saga-01.webp",
       },
       {
         id: "saga-02",
         number: "02",
-        label: "VISUAL ARCHIVE",
-        headline: "SELA PLAZA · OASIS · KOOL · AFRIQUIA",
+        label: "MULTI-BRAND REEL",
+        headline: "AFRIQUIA · AÏN SAÏSS · OASIS · KOOL",
         caption:
-          "High-cadence digital key visuals and motion cutdowns balancing strict brand guidelines with fresh direction.",
+          "High-cadence reels, stop-motion spots, and digital key visuals across Saga's 8 client accounts balancing strict brand guidelines with fresh direction.",
         imageSrc: "/images/decks/saga-02.webp",
       },
       {
@@ -512,19 +512,19 @@ export const SELECTED_CAMPAIGNS: CampaignProject[] = [
     ],
     caseStudy: {
       brief:
-        "Support multi-brand digital calendars, campaign visuals, and strategic concepts during a 4-month agency tenure in Casablanca.",
+        "Drive multi-brand digital calendars, short-form commercials, key visuals, and strategic concepts across 8 major Moroccan accounts at Saga Communication.",
       insight:
-        "Each brand requires a distinct tone while maintaining disciplined production speed and agency-grade polish.",
+        "Each brand — from Afriquia and Texaco to Oasis Café, Kool Smoothie, Sela Park Casablanca, Sidi Harazem, AutoGo, and Aïn Saïss — requires its own distinct cultural voice while shipping at agency speed.",
       concept:
-        "Cross-disciplinary execution blending strategic positioning with tactile art direction and short-form video.",
+        "Cross-disciplinary execution blending strategic positioning with tactile art direction, stop-motion craft, and thumb-stopping social reels.",
       execution:
-        "Delivered social assets, key visuals, motion concepts, and strategic decks across retail, FMCG, and lifestyle accounts.",
+        "Delivered social reels, key visuals, motion concepts, and strategic briefs across energy, retail, hospitality, and FMCG accounts.",
       deliverables: [
-        "Multi-Brand Key Visuals",
-        "Digital Campaigns",
-        "Strategic Decks",
+        "8-Brand Social Reels & Cutdowns",
+        "Campaign Key Visuals",
+        "Strategic Briefs & Editorial Calendars",
       ],
-      tools: ["Premiere Pro", "Photoshop", "Digital Strategy"],
+      tools: ["Premiere Pro", "After Effects", "Photoshop", "Digital Strategy"],
     },
   },
 ];

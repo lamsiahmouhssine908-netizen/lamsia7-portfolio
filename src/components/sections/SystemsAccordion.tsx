@@ -215,9 +215,9 @@ export function SystemsAccordion() {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-3xl overflow-hidden rounded-2xl border border-white/15 bg-[var(--color-obsidian)] text-[var(--color-cotton)] shadow-2xl"
+            className="max-h-[90svh] w-full max-w-3xl overflow-y-auto rounded-2xl border border-white/15 bg-[var(--color-obsidian)] text-[var(--color-cotton)] shadow-2xl"
           >
-            <div className="flex items-center justify-between border-b border-white/10 px-6 py-4">
+            <div className="sticky top-0 z-10 flex items-center justify-between border-b border-white/10 bg-[var(--color-obsidian)]/95 px-6 py-4 backdrop-blur-md">
               <div className="flex items-center gap-3">
                 <span className="eyebrow text-[var(--color-red-pantone)]">
                   {selectedSystem.index} · {selectedSystem.status}
@@ -233,13 +233,15 @@ export function SystemsAccordion() {
               </button>
             </div>
 
-            <div className="p-6 md:p-8">
-              <h3 className="display display-md">{selectedSystem.name}</h3>
-              <p className="eyebrow mt-1 text-[var(--color-taupe)]">
+            <div className="p-5 md:p-6">
+              <h3 className="display text-[clamp(28px,3.6vw,46px)] leading-[0.94]">
+                {selectedSystem.name}
+              </h3>
+              <p className="eyebrow mt-2 text-[var(--color-taupe)]">
                 {selectedSystem.tagline}
               </p>
 
-              <div className="mt-6 aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-[#181920]">
+              <div className="mt-4 aspect-video w-full overflow-hidden rounded-xl border border-white/10 bg-[#181920]">
                 {selectedSystem.mediaType === "video" ? (
                   <video
                     src={selectedSystem.mediaSrc}
@@ -273,9 +275,22 @@ export function SystemsAccordion() {
                     </span>
                   ))}
                 </div>
-                <span className="eyebrow numeric text-white/45">
-                  EDITION {selectedSystem.year}
-                </span>
+                <div className="flex items-center gap-4">
+                  {selectedSystem.href && (
+                    <a
+                      href={selectedSystem.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[var(--color-red-pantone)] px-4 py-1.5 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--color-cotton)] transition-transform hover:scale-105"
+                    >
+                      <span>LAUNCH LIVE APP</span>
+                      <span aria-hidden="true">↗</span>
+                    </a>
+                  )}
+                  <span className="eyebrow numeric text-white/45">
+                    EDITION {selectedSystem.year}
+                  </span>
+                </div>
               </div>
             </div>
           </div>

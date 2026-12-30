@@ -40,6 +40,36 @@ export function TransitionProvider({
     timersRef.current = [];
   };
 
+  const scrollToHash = useCallback(
+    (hash: string, behavior: ScrollBehavior) => {
+      if (hash === "#track-record") {
+        const isDesktop =
+          window.innerWidth > 767 &&
+          !(
+            window.innerWidth <= 900 &&
+            window.matchMedia("(pointer: coarse)").matches
+          );
+        const homeStage = document.querySelector<HTMLElement>(
+          '[data-section="home-stage"]'
+        );
+        if (isDesktop && homeStage) {
+          const top = homeStage.getBoundingClientRect().top + window.scrollY;
+          const scrollable = Math.max(
+            1,
+            homeStage.offsetHeight - window.innerHeight
+          );
+          window.scrollTo({
+            top: Math.round(top + scrollable * 0.49),
+            behavior,
+          });
+          return;
+        }
+      }
+      document.querySelector(hash)?.scrollIntoView({ behavior });
+    },
+    []
+  );
+
   useEffect(() => {
     if (pathname.startsWith("/work/")) {
       setRootCssVar("--wipe", 0);
@@ -58,7 +88,7 @@ export function TransitionProvider({
       if (hashIdx >= 0) {
         const hash = targetHref.slice(hashIdx);
         window.setTimeout(() => {
-          document.querySelector(hash)?.scrollIntoView({ behavior: "instant" as ScrollBehavior });
+          scrollToHash(hash, "instant" as ScrollBehavior);
         }, 60);
       } else {
         window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
@@ -75,7 +105,7 @@ export function TransitionProvider({
       }, 90);
       timersRef.current.push(revealId);
     }
-  }, [pathname]);
+  }, [pathname, scrollToHash]);
 
   useEffect(() => {
     return () => clearTimers();
@@ -88,12 +118,12 @@ export function TransitionProvider({
       // Same-page hash anchors scroll directly when already on home
       if (href.startsWith("#")) {
         if (pathname === "/") {
-          document.querySelector(href)?.scrollIntoView({ behavior: "smooth" });
+          scrollToHash(href, "smooth");
           return;
         }
         href = `/${href}`;
       } else if (href.startsWith("/#") && pathname === "/") {
-        document.querySelector(href.slice(1))?.scrollIntoView({ behavior: "smooth" });
+        scrollToHash(href.slice(1), "smooth");
         return;
       }
 
@@ -121,7 +151,7 @@ export function TransitionProvider({
       }, 480);
       timersRef.current.push(pushId);
     },
-    [pathname, router]
+    [pathname, router, scrollToHash]
   );
 
   return (

@@ -18,6 +18,7 @@ const SCOPES = [
 ];
 
 const CONTACT_EMAIL = "Lamsiahmouhssine908@gmail.com";
+const CONTACT_PHONE = "+212 780 024 018";
 
 export function ContactModal({ open, onClose }: ContactModalProps) {
   const [selectedScope, setSelectedScope] = useState<string>(SCOPES[0]);
@@ -76,12 +77,12 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl overflow-hidden rounded-2xl border border-white/15 bg-[var(--color-obsidian)] text-[var(--color-cotton)] shadow-[0_40px_100px_rgba(0,0,0,0.8)]"
+        className="max-h-[90svh] w-full max-w-xl overflow-y-auto rounded-2xl border border-white/15 bg-[var(--color-obsidian)] text-[var(--color-cotton)] shadow-[0_40px_100px_rgba(0,0,0,0.8)]"
       >
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
           <div>
             <p className="eyebrow text-[var(--color-red-pantone)]">
-              INQUIRIES · CASABLANCA &amp; WORLDWIDE
+              LA32 · CASABLANCA &amp; REMOTE WORLDWIDE
             </p>
             <h3 className="display mt-1 text-3xl">START A PROJECT</h3>
           </div>
@@ -166,13 +167,21 @@ export function ContactModal({ open, onClose }: ContactModalProps) {
           </div>
 
           <div className="flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5">
-            <button
-              type="button"
-              onClick={copyEmail}
-              className="cursor-pointer font-mono text-[11px] uppercase tracking-[0.12em] text-white/65 transition-colors hover:text-[var(--color-red-pantone)]"
-            >
-              {copied ? "✓ COPIED TO CLIPBOARD" : `COPY ${CONTACT_EMAIL}`}
-            </button>
+            <div className="flex flex-col gap-1">
+              <button
+                type="button"
+                onClick={copyEmail}
+                className="w-fit cursor-pointer font-mono text-[11px] uppercase tracking-[0.12em] text-white/70 transition-colors hover:text-[var(--color-red-pantone)]"
+              >
+                {copied ? "✓ COPIED TO CLIPBOARD" : `COPY ${CONTACT_EMAIL}`}
+              </button>
+              <a
+                href="tel:+212780024018"
+                className="numeric w-fit font-mono text-[11px] tracking-[0.12em] text-white/50 transition-colors hover:text-[var(--color-red-pantone)]"
+              >
+                CALL · {CONTACT_PHONE}
+              </a>
+            </div>
 
             <RisingDomePill
               type="submit"
