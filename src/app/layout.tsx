@@ -1,30 +1,30 @@
 import fs from "node:fs";
 import path from "node:path";
 import type { Metadata } from "next";
-import { Antonio, Plus_Jakarta_Sans, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import { SmoothScrollProvider } from "@/components/providers/SmoothScrollProvider";
 import { BgLayers } from "@/components/textures/BgLayers";
 import { SiteChrome } from "@/components/chrome/SiteChrome";
 import { HERO_SEQUENCE_VIDEOS } from "@/data/trackRecord";
 
-const antonio = Antonio({
-  subsets: ["latin"],
-  weight: ["700"],
+const antonio = localFont({
+  src: "./fonts/antonio.woff2",
+  weight: "700",
   variable: "--font-display-family",
   display: "swap",
 });
 
-const plusJakarta = Plus_Jakarta_Sans({
-  subsets: ["latin"],
-  weight: ["400", "500", "700", "800"],
+const plusJakarta = localFont({
+  src: "./fonts/plus-jakarta-sans.woff2",
+  weight: "400 800",
   variable: "--font-body-family",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono.woff2",
+  weight: "400 500",
   variable: "--font-mono-family",
   display: "swap",
 });
