@@ -1320,12 +1320,12 @@ html[data-footer-active="true"] [data-nav-wordmark] {
 }
 
 /* =========================================================
-   FULL-BLEED 16:9 SCROLL-STEPPED DOSSIER STAGES
+   EDITORIAL SCROLL-STEPPED STAGES (EXPERIENCE & AWARDS)
    ========================================================= */
-@keyframes l7-dossier-step-in {
+@keyframes l7-editorial-step-in {
   from {
     opacity: 0;
-    transform: translate3d(0, 22px, 0);
+    transform: translate3d(0, 18px, 0);
   }
   to {
     opacity: 1;
@@ -1333,39 +1333,31 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   }
 }
 
-.l7-dossier-track {
+.l7-editorial-track {
   position: relative;
   width: 100%;
-  height: var(--dossier-track-h, 400vh);
-  background-color: var(--color-obsidian);
-  color: var(--color-cotton);
+  height: var(--editorial-track-h, 340vh);
 }
 
-.l7-dossier-track--angled-top,
-.l7-dossier-track--angled-alt {
-  border-top: 1px solid rgba(248, 247, 243, 0.08);
-}
-
-.l7-dossier-sticky {
+.l7-editorial-sticky {
   position: sticky;
   top: 0;
   height: 100svh;
   width: 100%;
   overflow: hidden;
-  background-color: var(--color-obsidian);
 }
 
-.l7-dossier-bg {
+.l7-editorial-step-enter {
+  animation: l7-editorial-step-in 460ms var(--ease-reveal) both;
+}
+
+.l7-editorial-progress-fill {
   position: absolute;
-  inset: -4% 0;
-  z-index: 0;
-  pointer-events: none;
-  transform: translate3d(0, var(--d-y, 0px), 0) scale(var(--d-scale, 1.04));
+  inset: 0;
+  transform-origin: left center;
+  background-color: var(--color-red-pantone);
+  transform: scaleX(var(--stage-p, 0.25));
   will-change: transform;
-}
-
-.l7-dossier-step-enter {
-  animation: l7-dossier-step-in 480ms var(--ease-reveal) both;
 }
 
 /* =========================================================
@@ -1511,11 +1503,11 @@ html[data-footer-active="true"] [data-nav-wordmark] {
     filter: grayscale(0) sepia(0) brightness(1);
   }
 
-  .l7-dossier-track {
+  .l7-editorial-track {
     height: auto !important;
   }
 
-  .l7-dossier-sticky {
+  .l7-editorial-sticky {
     position: relative;
     height: auto;
     min-height: 100svh;
@@ -1539,15 +1531,14 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   .l7-char,
   .l7-hero-media-settle,
   .l7-hero-story-stage,
-  .l7-signature-gated,
-  .l7-dossier-bg {
+  .l7-signature-gated {
     opacity: 1 !important;
     transform: none !important;
     stroke-dashoffset: 0 !important;
     transition: none !important;
   }
 
-  .l7-dossier-step-enter,
+  .l7-editorial-step-enter,
   .l7-brand-logo-enter,
   .l7-scroll-cue-bar::after {
     animation: none !important;

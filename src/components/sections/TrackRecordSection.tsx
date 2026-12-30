@@ -125,7 +125,7 @@ export function TrackRecordSection() {
                 "linear-gradient(180deg, rgba(217,38,38,0.34) 0%, rgba(140,22,22,0.12) 100%)",
             }}
           >
-            TRACK RECORD
+            SELECTED REELS
           </h2>
         </div>
 
@@ -157,11 +157,11 @@ export function TrackRecordSection() {
         </div>
 
         <div className="page-gutter relative z-[16] mb-8 flex items-center justify-between md:pointer-events-none md:absolute md:inset-x-0 md:top-28 md:mb-0">
-          <span className="eyebrow text-[var(--color-red-pantone)]">
-            TRACK RECORD &amp; AWARDS
+          <span className="text-[12px] font-semibold uppercase tracking-[0.18em] text-[var(--color-red-pantone)]">
+            SELECTED REELS
           </span>
-          <span className="eyebrow numeric hidden text-[var(--color-taupe)] md:inline">
-            SCROLL TO SCRUB · CLICK CARD TO PLAY
+          <span className="hidden text-[12px] font-medium uppercase tracking-[0.14em] text-white/45 md:inline">
+            Click card to play
           </span>
         </div>
 

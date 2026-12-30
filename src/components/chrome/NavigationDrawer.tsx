@@ -13,15 +13,14 @@ interface NavigationDrawerProps {
 const ROW_ONE = [
   { label: "HOME", href: "/" },
   { label: "BRANDS", href: "/#brands" },
-  { label: "TRACK RECORD", href: "/#track-record" },
-  { label: "MANIFESTO", href: "/#manifesto" },
+  { label: "EXPERIENCE", href: "/#experience" },
+  { label: "AWARDS", href: "/#awards" },
 ];
 
 const ROW_TWO = [
   { label: "CAMPAIGNS", href: "/#campaigns" },
   { label: "SYSTEMS", href: "/#systems" },
   { label: "CULTURE", href: "/#culture" },
-  { label: "DOSSIER", href: "/#dossier" },
   { label: "CONTACT", href: "/#contact" },
 ];
 

@@ -9,12 +9,12 @@ import { setDocumentTheme, setRootCssVar } from "@/hooks/useScrollCssVars";
 
 const FOOTER_LINKS = [
   { label: "HOME", href: "/" },
-  { label: "TRACK RECORD", href: "/#track-record" },
-  { label: "MANIFESTO", href: "/#manifesto" },
+  { label: "BRANDS", href: "/#brands" },
+  { label: "EXPERIENCE", href: "/#experience" },
+  { label: "AWARDS", href: "/#awards" },
   { label: "CAMPAIGNS", href: "/#campaigns" },
   { label: "SYSTEMS", href: "/#systems" },
   { label: "CULTURE", href: "/#culture" },
-  { label: "DOSSIER", href: "/#dossier" },
   { label: "INQUIRIES", href: "#contact" },
 ];
 
