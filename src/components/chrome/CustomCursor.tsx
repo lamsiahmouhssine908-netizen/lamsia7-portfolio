@@ -57,7 +57,7 @@ export function CustomCursor() {
         return;
       }
 
-      const node = elTarget instanceof HTMLElement ? elTarget : null;
+      const node = elTarget instanceof Element ? elTarget : null;
       const customEl = node?.closest("[data-cursor]");
       const nextLabel = customEl?.getAttribute("data-cursor") || "";
 
@@ -113,6 +113,12 @@ export function CustomCursor() {
     const onUp = () => {
       pressedRef.current = false;
       setPressed(false);
+      if (hasMoved) {
+        requestAnimationFrame(() => {
+          if (!activeRef.current) return;
+          updateTargetMeta(document.elementFromPoint(target.x, target.y));
+        });
+      }
     };
 
     const onLeaveWindow = () => {

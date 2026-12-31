@@ -1822,6 +1822,90 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   pointer-events: none;
 }
 
+/* Stage 4: Minimalist Opal Telemetry Rings & 360° Click-to-Unlock */
+.l7-opal-ring {
+  transition: stroke-dashoffset 960ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: stroke-dashoffset;
+}
+
+.l7-unlock-dial {
+  transition: transform 320ms var(--ease-spring-pill);
+  will-change: transform;
+}
+
+.l7-unlock-dial:hover {
+  transform: scale(1.04);
+}
+
+.l7-unlock-dial:active {
+  transform: scale(0.95);
+  transition-duration: 110ms;
+}
+
+@keyframes l7-dial-spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.l7-dial-ticks {
+  transform-origin: 90px 90px;
+}
+
+.l7-unlock-dial:hover .l7-dial-ticks {
+  animation: l7-dial-spin 14s linear infinite;
+}
+
+.l7-unlock-arc {
+  stroke-dasharray: 100 100;
+  stroke-dashoffset: 82;
+  transition: stroke-dashoffset 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: stroke-dashoffset;
+}
+
+.l7-unlock-dial:hover .l7-unlock-arc[data-unlocked="false"] {
+  stroke-dashoffset: 56;
+}
+
+.l7-unlock-arc[data-unlocked="true"] {
+  stroke-dashoffset: 0;
+}
+
+.l7-lock-shackle {
+  transform-origin: 18px 12px;
+  transition:
+    transform 420ms var(--ease-spring-pill),
+    stroke 240ms ease;
+}
+
+.l7-lock-shackle[data-unlocked="true"] {
+  transform: translate3d(0, -2.5px, 0) rotate(22deg);
+}
+
+@keyframes l7-unlock-bounce {
+  0% { transform: scale(0.92); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+.l7-unlock-pop {
+  animation: l7-unlock-bounce 440ms var(--ease-spring-pill) both;
+}
+
+@keyframes l7-award-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.l7-award-unlock-reveal {
+  animation: l7-award-reveal 380ms var(--ease-spring-pill) both;
+}
+
 /* =========================================================
    FULL-BLEED WHITE STUDIO PORTRAIT FOOTER
    ========================================================= */
@@ -2008,6 +2092,9 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   .l7-brand-beam__trace,
   .l7-live-dot,
   .l7-check-pop,
+  .l7-dial-ticks,
+  .l7-unlock-pop,
+  .l7-award-unlock-reveal,
   .l7-scroll-cue-bar::after,
   .l7-rdzn-squash,
   .l7-hero-headline-btn[data-tapped="true"],
@@ -2041,6 +2128,10 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   .l7-brand-tile,
   .l7-exp-card,
   .l7-check-stroke,
+  .l7-opal-ring,
+  .l7-unlock-dial,
+  .l7-unlock-arc,
+  .l7-lock-shackle,
   .l7-pill {
     transition-duration: 0.01ms !important;
   }
