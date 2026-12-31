@@ -292,6 +292,54 @@ class FoleyAudioEngine {
     g.connect(this.masterGain);
     src.start(t, Math.random() * 0.6, 0.28);
   }
+
+  public playSpringPop(pitchMul = 1) {
+    if (!this.enabled) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+
+    const t = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(340 * pitchMul, t);
+    osc.frequency.exponentialRampToValueAtTime(760 * pitchMul, t + 0.055);
+
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(0.085, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075);
+
+    osc.connect(g);
+    g.connect(this.masterGain);
+    osc.start(t);
+    osc.stop(t + 0.085);
+  }
+
+  public playUnlockChime() {
+    if (!this.enabled) return;
+    const ctx = this.ensureContext();
+    if (!ctx || !this.masterGain) return;
+
+    const t = ctx.currentTime;
+    [587.33, 880, 1174.66].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      const start = t + i * 0.045;
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(freq, start);
+
+      g.gain.setValueAtTime(0.0001, start);
+      g.gain.linearRampToValueAtTime(0.055, start + 0.008);
+      g.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+
+      osc.connect(g);
+      g.connect(this.masterGain!);
+      osc.start(start);
+      osc.stop(start + 0.26);
+    });
+  }
 }
 
 export const foley = new FoleyAudioEngine();

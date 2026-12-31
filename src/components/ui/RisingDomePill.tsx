@@ -58,8 +58,25 @@ export function RisingDomePill({
   const combinedClass = `group/btn l7-pill ${styles.container} ${className}`;
 
   const handleMouseEnter = () => foley.playHoverTick();
+
+  const handlePointerMove = (e: React.PointerEvent<HTMLElement>) => {
+    if (e.pointerType === "touch") return;
+    const el = e.currentTarget;
+    const rect = el.getBoundingClientRect();
+    const nx = ((e.clientX - rect.left) / Math.max(1, rect.width) - 0.5) * 2;
+    const ny = ((e.clientY - rect.top) / Math.max(1, rect.height) - 0.5) * 2;
+    el.style.setProperty("--mag-x", `${(nx * 7).toFixed(2)}px`);
+    el.style.setProperty("--mag-y", `${(ny * 5).toFixed(2)}px`);
+  };
+
+  const handlePointerLeave = (e: React.PointerEvent<HTMLElement>) => {
+    const el = e.currentTarget;
+    el.style.setProperty("--mag-x", "0px");
+    el.style.setProperty("--mag-y", "0px");
+  };
+
   const handleClick = () => {
-    foley.playMechanicalTick();
+    foley.playSpringPop(1.06);
     onClick?.();
   };
 
@@ -75,6 +92,8 @@ export function RisingDomePill({
       <a
         href={href}
         onMouseEnter={handleMouseEnter}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
         onClick={handleClick}
         className={combinedClass}
         data-cursor={cursorLabel}
@@ -88,6 +107,8 @@ export function RisingDomePill({
     <button
       type={type}
       onMouseEnter={handleMouseEnter}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
       onClick={handleClick}
       className={combinedClass}
       data-cursor={cursorLabel}
@@ -96,3 +117,4 @@ export function RisingDomePill({
     </button>
   );
 }
+

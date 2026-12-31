@@ -14,17 +14,20 @@ import {
 } from "@/components/providers/ExperienceProvider";
 import { setDocumentTheme, setRootCssVar } from "@/hooks/useScrollCssVars";
 import { useScrollVelocity } from "@/hooks/useScrollVelocity";
+import { easeOutBack, smoothstep } from "@/lib/spring";
+import { foley } from "@/lib/foleyAudio";
 
-// Desktop HomeStage scroll phase allocation (across 720vh scrollable runway)
+// Desktop HomeStage scroll phase allocation (across 820vh scrollable runway)
 const HERO_SCRUB_END = 0.36;
 const WIPE_START = 0.36;
 const WIPE_LEN = 0.1; // 0.36 -> 0.46
 const BRANDS_START = 0.46;
 const BRANDS_LEN = 0.54; // 0.46 -> 1.00
 
-function smoothstep(edge0: number, edge1: number, x: number): number {
-  const t = Math.max(0, Math.min(1, (x - edge0) / (edge1 - edge0)));
-  return t * t * (3 - 2 * t);
+const HERO_BEAT_WORDS = HERO_SCENES.map((scene) => scene.headline.split(" "));
+
+function clamp01(v: number): number {
+  return Math.max(0, Math.min(1, v));
 }
 
 function computeBeatMotion(
@@ -35,21 +38,59 @@ function computeBeatMotion(
     const out = smoothstep(0.25, 0.37, norm);
     return {
       opacity: 1 - out,
-      y: -out * 28 - Math.min(norm, 0.25) * 18,
+      y: -out * 24 - Math.min(norm, 0.25) * 14,
     };
   }
   if (index === 1) {
-    const enter = smoothstep(0.4, 0.48, norm);
+    const enter = smoothstep(0.39, 0.47, norm);
     const exit = smoothstep(0.67, 0.74, norm);
     return {
       opacity: enter * (1 - exit),
-      y: (1 - enter) * 32 - exit * 26,
+      y: (1 - enter) * 24 - exit * 22,
     };
   }
-  const enter = smoothstep(0.76, 0.85, norm);
+  const enter = smoothstep(0.75, 0.84, norm);
   return {
     opacity: enter,
-    y: (1 - enter) * 32,
+    y: (1 - enter) * 24,
+  };
+}
+
+function computeWordMotion(
+  norm: number,
+  beatIdx: number,
+  wordIdx: number
+): { yPct: number; skew: number; opacity: number } {
+  if (beatIdx === 0) {
+    const stagger = wordIdx * 0.032;
+    const out = smoothstep(0.21 + stagger, 0.33 + stagger, norm);
+    return {
+      yPct: -out * 114,
+      skew: -out * 4.5,
+      opacity: 1 - smoothstep(0.24 + stagger, 0.35 + stagger, norm),
+    };
+  }
+  if (beatIdx === 1) {
+    const inStagger = wordIdx * 0.03;
+    const rawIn = clamp01((norm - (0.39 + inStagger)) / 0.095);
+    const easedIn = easeOutBack(rawIn, 1.22);
+    const outStagger = wordIdx * 0.026;
+    const out = smoothstep(0.66 + outStagger, 0.74 + outStagger, norm);
+    return {
+      yPct: (1 - easedIn) * 114 - out * 114,
+      skew: (1 - rawIn) * 5.8 - out * 4.5,
+      opacity:
+        smoothstep(0.385 + inStagger, 0.43 + inStagger, norm) *
+        (1 - smoothstep(0.67 + outStagger, 0.74 + outStagger, norm)),
+    };
+  }
+  const inStagger = wordIdx * 0.022;
+  const rawIn = clamp01((norm - (0.745 + inStagger)) / 0.075);
+  const easedIn = easeOutBack(rawIn, 1.22);
+  return {
+    yPct: (1 - easedIn) * 114,
+    skew: (1 - rawIn) * 5.2,
+    opacity: smoothstep(0.74 + inStagger, 0.79 + inStagger, norm),
   };
 }
 
@@ -73,7 +114,11 @@ export function HomeStage() {
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const dotFillRefs = useRef<(HTMLSpanElement | null)[]>([]);
   const beatRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const wordRefs = useRef<(HTMLSpanElement | null)[][]>(
+    HERO_SCENES.map(() => [])
+  );
   const scrollCueRef = useRef<HTMLDivElement | null>(null);
+  const tapPulseTimerRef = useRef<number | null>(null);
 
   const displayScrubRef = useRef(0);
   const activeSceneRef = useRef(0);
@@ -85,6 +130,7 @@ export function HomeStage() {
 
   const [activeSceneIdx, setActiveSceneIdx] = useState(0);
   const [activeBrandIdx, setActiveBrandIdx] = useState(0);
+  const [tappedBeatIdx, setTappedBeatIdx] = useState<number | null>(null);
   const [videoMissing, setVideoMissing] = useState(!masterVideoUrl);
 
   // Bind seamless master Hero MP4 (upgrades cleanly to in-memory Blob URL when cached)
@@ -218,6 +264,45 @@ export function HomeStage() {
       top: Math.round(stageTop + scrollable * groupProgress),
       behavior: "smooth",
     });
+  }, []);
+
+  // Click active Hero beat headline to spring-pulse & advance to next beat (or jump to #brands on final beat)
+  const handleBeatClick = useCallback(
+    (beatIdx: number) => {
+      foley.playSpringPop(1 + beatIdx * 0.12);
+      setTappedBeatIdx(beatIdx);
+      if (tapPulseTimerRef.current) {
+        window.clearTimeout(tapPulseTimerRef.current);
+      }
+      tapPulseTimerRef.current = window.setTimeout(() => {
+        setTappedBeatIdx(null);
+      }, 340);
+
+      if (beatIdx < HERO_SCENES.length - 1) {
+        scrollToScene(beatIdx + 1);
+        return;
+      }
+
+      const isMobile =
+        window.innerWidth <= 767 ||
+        (window.innerWidth <= 900 &&
+          window.matchMedia("(pointer: coarse)").matches);
+
+      if (isMobile) {
+        brandsRef.current?.scrollIntoView({ behavior: "smooth" });
+      } else {
+        selectBrandGroup(0);
+      }
+    },
+    [scrollToScene, selectBrandGroup]
+  );
+
+  useEffect(() => {
+    return () => {
+      if (tapPulseTimerRef.current) {
+        window.clearTimeout(tapPulseTimerRef.current);
+      }
+    };
   }, []);
 
   const handleBrandsTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
@@ -366,7 +451,7 @@ export function HomeStage() {
         }
       }
 
-      // Sync 3 storytelling beats + hairline progress segments directly via CSS vars
+      // Sync 3 storytelling beats + per-word spring masks + hairline progress segments directly via DOM
       for (let i = 0; i < HERO_SCENES.length; i++) {
         const fillEl = dotFillRefs.current[i];
         if (fillEl) {
@@ -384,10 +469,24 @@ export function HomeStage() {
           const motion = computeBeatMotion(norm, i);
           beatEl.style.setProperty("--beat-o", motion.opacity.toFixed(4));
           beatEl.style.setProperty("--beat-y", `${motion.y.toFixed(2)}px`);
+          beatEl.style.pointerEvents = motion.opacity > 0.35 ? "auto" : "none";
           beatEl.setAttribute(
             "aria-hidden",
             motion.opacity < 0.08 ? "true" : "false"
           );
+        }
+
+        const beatWords = wordRefs.current[i];
+        if (beatWords) {
+          for (let wIdx = 0; wIdx < beatWords.length; wIdx++) {
+            const wEl = beatWords[wIdx];
+            if (!wEl) continue;
+            const wm = computeWordMotion(norm, i, wIdx);
+            wEl.style.transform = `translate3d(0, ${wm.yPct.toFixed(
+              2
+            )}%, 0) skewY(${wm.skew.toFixed(2)}deg)`;
+            wEl.style.opacity = wm.opacity.toFixed(3);
+          }
         }
       }
 
@@ -652,9 +751,11 @@ export function HomeStage() {
                 data-revealed={heroRevealing}
                 className="l7-hero-story-stage page-gutter relative z-[30] mt-auto flex flex-col justify-between gap-7 pb-12 pt-28 md:flex-row md:items-end md:gap-12 md:pb-12"
               >
-                <div className="grid max-w-[820px] flex-1">
+                <div className="grid max-w-[860px] flex-1">
                   {HERO_SCENES.map((scene, idx) => {
                     const HeadingTag = idx === 0 ? "h1" : "p";
+                    const words = HERO_BEAT_WORDS[idx] ?? [scene.headline];
+                    const isLastBeat = idx === HERO_SCENES.length - 1;
                     return (
                       <div
                         key={scene.id}
@@ -667,20 +768,83 @@ export function HomeStage() {
                         style={
                           {
                             "--beat-o": idx === 0 ? "1" : "0",
-                            "--beat-y": idx === 0 ? "0px" : "32px",
+                            "--beat-y": idx === 0 ? "0px" : "24px",
+                            pointerEvents: idx === 0 ? "auto" : "none",
                           } as React.CSSProperties
                         }
                       >
-                        <HeadingTag className="display text-[clamp(42px,6.8vw,94px)] leading-[0.94] tracking-[-0.015em] text-[var(--color-cotton)] drop-shadow-[0_2px_20px_rgba(0,0,0,0.45)]">
-                          {scene.headline}
+                        <HeadingTag className="display text-[clamp(42px,6.8vw,94px)] leading-[0.98] tracking-[-0.015em] text-[var(--color-cotton)] drop-shadow-[0_2px_20px_rgba(0,0,0,0.45)]">
+                          <button
+                            type="button"
+                            onClick={() => handleBeatClick(idx)}
+                            data-tapped={tappedBeatIdx === idx}
+                            data-cursor={isLastBeat ? "BRANDS ↓" : "NEXT SCENE"}
+                            aria-label={
+                              isLastBeat
+                                ? `${scene.headline} — continue to brands`
+                                : `${scene.headline} — advance to next scene`
+                            }
+                            className="l7-hero-headline-btn cursor-pointer text-left uppercase"
+                          >
+                            {words.map((word, wIdx) => (
+                              <span
+                                key={`${scene.id}-w-${wIdx}`}
+                                className="inline-block overflow-hidden align-bottom pb-[0.06em] -mb-[0.06em] pr-[0.03em] mr-[0.22em] last:mr-0"
+                              >
+                                <span
+                                  className={
+                                    idx === 0
+                                      ? "l7-hero-word-reveal inline-block"
+                                      : "inline-block"
+                                  }
+                                  style={
+                                    idx === 0
+                                      ? {
+                                          transitionDelay: `${180 + wIdx * 95}ms`,
+                                        }
+                                      : undefined
+                                  }
+                                >
+                                  <span
+                                    ref={(el) => {
+                                      if (!wordRefs.current[idx]) {
+                                        wordRefs.current[idx] = [];
+                                      }
+                                      wordRefs.current[idx][wIdx] = el;
+                                    }}
+                                    className="l7-hero-word inline-block"
+                                  >
+                                    {word}
+                                  </span>
+                                </span>
+                              </span>
+                            ))}
+                          </button>
                         </HeadingTag>
-                        <p className="l7-hero-beat__sub mt-3 text-[15px] font-medium tracking-[0.01em] text-[var(--color-cotton)]/86 drop-shadow-[0_1px_12px_rgba(0,0,0,0.55)] md:mt-3.5 md:text-[18px]">
+
+                        <p className="l7-hero-beat__sub mt-3 flex flex-wrap items-center gap-y-1 text-[15px] font-medium tracking-[0.01em] text-[var(--color-cotton)]/86 drop-shadow-[0_1px_12px_rgba(0,0,0,0.55)] md:mt-3.5 md:text-[18px]">
                           {scene.accentWord ? (
                             <>
-                              <span className="font-semibold text-[var(--color-red-bright)]">
+                              <span className="l7-vector-chip relative inline-flex items-center px-2 py-0.5 font-mono text-[12px] font-semibold tracking-[0.14em] text-[var(--color-red-bright)] md:text-[13px]">
+                                <span
+                                  aria-hidden="true"
+                                  className="l7-vector-chip__dot -left-[2.5px] -top-[2.5px]"
+                                />
+                                <span
+                                  aria-hidden="true"
+                                  className="l7-vector-chip__dot -right-[2.5px] -top-[2.5px]"
+                                />
+                                <span
+                                  aria-hidden="true"
+                                  className="l7-vector-chip__dot -bottom-[2.5px] -left-[2.5px]"
+                                />
+                                <span
+                                  aria-hidden="true"
+                                  className="l7-vector-chip__dot -bottom-[2.5px] -right-[2.5px]"
+                                />
                                 {scene.accentWord}
                               </span>
-                              <span className="mx-2 text-white/40">—</span>
+                              <span className="mx-2.5 text-white/35">—</span>
                               <span>{scene.subline}</span>
                             </>
                           ) : (
@@ -713,7 +877,11 @@ export function HomeStage() {
                         <button
                           key={scene.id}
                           type="button"
-                          onClick={() => scrollToScene(idx)}
+                          onClick={() => {
+                            foley.playSpringPop(0.95 + idx * 0.1);
+                            scrollToScene(idx);
+                          }}
+                          data-cursor={scene.code}
                           aria-label={`Jump to ${scene.headline}`}
                           aria-current={isActive ? "step" : undefined}
                           className="group/tick flex cursor-pointer items-center py-2"
