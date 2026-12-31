@@ -1906,6 +1906,87 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   animation: l7-award-reveal 380ms var(--ease-spring-pill) both;
 }
 
+/* Stage 5: Discrete Post-Hero Ask LAMSIA7 Studio Command Pill */
+.l7-cmd-trigger-wrap {
+  transition:
+    opacity 320ms var(--ease-reveal),
+    transform 420ms var(--ease-spring-pill);
+  will-change: opacity, transform;
+}
+
+.l7-cmd-trigger-wrap[data-visible="false"] {
+  transform: translate3d(0, 18px, 0) scale(0.92);
+}
+
+.l7-cmd-trigger-wrap[data-visible="true"] {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.l7-cmd-pill:hover {
+  transform: translate3d(0, -2px, 0) scale(1.03);
+}
+
+.l7-cmd-pill:active {
+  transform: scale(0.95);
+  transition-duration: 110ms;
+}
+
+@keyframes l7-cmd-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes l7-cmd-expand {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.92);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes l7-chip-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.84) translate3d(-6px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+}
+
+@keyframes l7-cmd-spin {
+  to { transform: rotate(360deg); }
+}
+
+.l7-cmd-backdrop {
+  animation: l7-cmd-fade 220ms ease-out both;
+}
+
+.l7-cmd-panel {
+  animation: l7-cmd-expand 380ms var(--ease-spring-pill) both;
+  will-change: transform, opacity;
+}
+
+.l7-chip-snap {
+  animation: l7-chip-pop 280ms var(--ease-spring-pill) both;
+}
+
+.l7-cmd-spinner {
+  animation: l7-cmd-spin 650ms linear infinite;
+}
+
+.l7-cmd-brief-in {
+  animation: l7-award-reveal 280ms var(--ease-reveal) both;
+}
+
+.l7-cmd-input:focus-visible {
+  outline: none;
+}
+
 /* =========================================================
    FULL-BLEED WHITE STUDIO PORTRAIT FOOTER
    ========================================================= */
@@ -2095,6 +2176,11 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   .l7-dial-ticks,
   .l7-unlock-pop,
   .l7-award-unlock-reveal,
+  .l7-cmd-backdrop,
+  .l7-cmd-panel,
+  .l7-chip-snap,
+  .l7-cmd-spinner,
+  .l7-cmd-brief-in,
   .l7-scroll-cue-bar::after,
   .l7-rdzn-squash,
   .l7-hero-headline-btn[data-tapped="true"],
@@ -2132,6 +2218,8 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   .l7-unlock-dial,
   .l7-unlock-arc,
   .l7-lock-shackle,
+  .l7-cmd-trigger-wrap,
+  .l7-cmd-pill,
   .l7-pill {
     transition-duration: 0.01ms !important;
   }
