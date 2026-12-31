@@ -6,13 +6,13 @@ import {
   EDUCATION_AND_WORKSHOPS,
   LANGUAGES_LIST,
   PALMARES_ADDITIONAL,
-  PROFESSIONAL_EXPERIENCE,
   RD_AND_FEATURED_LAB,
   STACK_GROUPS,
 } from "@/data/dossier";
 import { setDocumentTheme } from "@/hooks/useScrollCssVars";
 import { useTouchSwipe } from "@/hooks/useTouchSwipe";
 import { foley } from "@/lib/foleyAudio";
+import { ExperienceChecklistStage } from "./ExperienceChecklistStage";
 
 interface EditorialStepItem {
   id: string;
@@ -29,43 +29,6 @@ interface EditorialScrollStageProps {
   theme: "dark" | "light";
   steps: EditorialStepItem[];
 }
-
-const EXPERIENCE_SHORT_LABELS: Record<string, string> = {
-  "saga-communication": "Saga",
-  "arcad-niiat": "ARCAD",
-  "freelance-clients": "Freelance",
-  "ctrlart-fsbm": "CtrlArt",
-};
-
-const EXPERIENCE_DISPLAY_TITLES: Record<string, { title: string; location?: string }> = {
-  "saga-communication": {
-    title: "SAGA COMMUNICATION",
-    location: "Casablanca",
-  },
-  "arcad-niiat": {
-    title: "ARCAD COLLECTIVE / NIIAT",
-    location: "Mouad Belhora",
-  },
-  "freelance-clients": {
-    title: "FREELANCE DIRECTION",
-    location: "Agences & Clients Directs",
-  },
-  "ctrlart-fsbm": {
-    title: "CLUB CTRLART — FSBM",
-    location: "Université Hassan II de Casablanca (UH2C)",
-  },
-};
-
-const EXPERIENCE_SUMMARIES_CLEAN: Record<string, string> = {
-  "saga-communication":
-    "Direction artistique, stratégie créative, tournage et montage de reels, carrousels et motion graphics pour 8 grands comptes agence.",
-  "arcad-niiat":
-    "Charte graphique social media, production de reels & motion design et contribution au site web interactif pour le lancement d'une app mobile.",
-  "freelance-clients":
-    "Missions indépendantes en branding, social media, montage vidéo, motion design et plateformes web pour agences et clients directs.",
-  "ctrlart-fsbm":
-    "Co-fondation, direction créative et gestion d'une communauté de ~100 adhérents sous le parrainage du VP UH2C, plus Brand Guidelines 2026.",
-};
 
 interface AwardShowcaseItem {
   id: string;
@@ -440,83 +403,7 @@ function EditorialScrollStage({
 }
 
 export function ExperienceStage() {
-  const steps: EditorialStepItem[] = PROFESSIONAL_EXPERIENCE.map((exp) => {
-    const displayMeta = EXPERIENCE_DISPLAY_TITLES[exp.id] ?? {
-      title: exp.organization,
-    };
-    return {
-      id: exp.id,
-      index: exp.index,
-      shortLabel:
-        EXPERIENCE_SHORT_LABELS[exp.id] ??
-        exp.organization.split("—")[0].trim(),
-      metaRight: exp.period,
-      render: () => (
-        <div className="grid items-end gap-8 md:grid-cols-12">
-          <div className="space-y-3.5 md:col-span-9 md:space-y-4">
-            <p className="flex flex-wrap items-center gap-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-white/55">
-              {exp.current && (
-                <span
-                  aria-hidden="true"
-                  className="inline-block h-1.5 w-1.5 rounded-full bg-[var(--color-red-pantone)]"
-                />
-              )}
-              <span className="numeric text-[var(--color-red-bright)]">
-                {exp.period}
-              </span>
-              {displayMeta.location && (
-                <>
-                  <span className="text-white/25">·</span>
-                  <span className="text-white/65">{displayMeta.location}</span>
-                </>
-              )}
-              {exp.current && (
-                <>
-                  <span className="text-white/25">·</span>
-                  <span className="text-white/85">Current</span>
-                </>
-              )}
-            </p>
-
-            <h3 className="display text-[clamp(36px,4.8vw,74px)] leading-[1.03] tracking-[-0.015em] text-[var(--color-cotton)]">
-              {displayMeta.title}
-            </h3>
-
-            <p className="max-w-[46ch] text-[17px] font-semibold leading-[1.35] text-[var(--color-cotton)]/92 md:text-[20px]">
-              {exp.role}
-            </p>
-
-            <p className="max-w-[54ch] text-[15px] leading-[1.6] text-white/62 md:text-[16.5px]">
-              {EXPERIENCE_SUMMARIES_CLEAN[exp.id] ?? exp.summary}
-            </p>
-
-            <p className="pt-1 text-[13px] font-medium tracking-[0.02em] text-white/45 md:text-[14px]">
-              {exp.tags.join("  ·  ")}
-            </p>
-          </div>
-
-          <div
-            aria-hidden="true"
-            className="hidden flex-col items-end justify-end pr-4 md:col-span-3 md:flex"
-          >
-            <span className="display numeric select-none text-[clamp(112px,13vw,185px)] leading-[0.84] text-white/[0.06]">
-              {exp.index}
-            </span>
-          </div>
-        </div>
-      ),
-    };
-  });
-
-  return (
-    <EditorialScrollStage
-      id="experience"
-      dataSection="experience-stage"
-      heading="EXPERIENCE"
-      theme="dark"
-      steps={steps}
-    />
-  );
+  return <ExperienceChecklistStage />;
 }
 
 export function AwardsStage() {

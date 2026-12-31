@@ -1743,6 +1743,85 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   will-change: transform;
 }
 
+/* Stage 3: Claude Kinetic Checklist + Physically Dealing 3D Card Stack */
+@keyframes l7-live-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(217, 38, 38, 0.55);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(217, 38, 38, 0);
+  }
+}
+
+.l7-live-dot {
+  animation: l7-live-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+@keyframes l7-check-spring {
+  0% { transform: scale(0.76); }
+  55% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+.l7-check-pop {
+  animation: l7-check-spring 380ms var(--ease-spring-pill) both;
+}
+
+.l7-check-stroke {
+  stroke-dasharray: 26;
+  stroke-dashoffset: 26;
+  transition: stroke-dashoffset 340ms cubic-bezier(0.22, 1, 0.36, 1) 60ms;
+}
+
+.l7-check-stroke[data-drawn="true"] {
+  stroke-dashoffset: 0;
+}
+
+.l7-deck-perspective {
+  perspective: 1400px;
+}
+
+.l7-exp-card {
+  --stack-x: 0px;
+  --stack-y: 0px;
+  --stack-z: 0px;
+  --stack-rot: 0deg;
+  --stack-scale: 1;
+  --card-rx: 0deg;
+  --card-ry: 0deg;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  transform:
+    translate3d(var(--stack-x), var(--stack-y), var(--stack-z))
+    rotate(var(--stack-rot))
+    rotateX(var(--card-rx))
+    rotateY(var(--card-ry))
+    scale(var(--stack-scale));
+  transition:
+    transform 540ms cubic-bezier(0.34, 1.32, 0.64, 1),
+    opacity 360ms var(--ease-ui),
+    border-color 240ms ease,
+    background-color 240ms ease;
+  will-change: transform, opacity;
+}
+
+.l7-exp-card[data-active="true"]:active {
+  transform:
+    translate3d(var(--stack-x), var(--stack-y), var(--stack-z))
+    rotate(var(--stack-rot))
+    scale(0.975);
+  transition-duration: 110ms;
+}
+
+.l7-exp-corner {
+  position: absolute;
+  width: 5.5px;
+  height: 5.5px;
+  background-color: var(--color-cotton);
+  border: 1.5px solid var(--color-red-pantone);
+  pointer-events: none;
+}
+
 /* =========================================================
    FULL-BLEED WHITE STUDIO PORTRAIT FOOTER
    ========================================================= */
@@ -1927,6 +2006,8 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   .l7-brand-tile-enter,
   .l7-dossier-swap,
   .l7-brand-beam__trace,
+  .l7-live-dot,
+  .l7-check-pop,
   .l7-scroll-cue-bar::after,
   .l7-rdzn-squash,
   .l7-hero-headline-btn[data-tapped="true"],
@@ -1958,6 +2039,8 @@ html[data-footer-active="true"] [data-nav-wordmark] {
   .l7-culture-title,
   .l7-lookbook-card,
   .l7-brand-tile,
+  .l7-exp-card,
+  .l7-check-stroke,
   .l7-pill {
     transition-duration: 0.01ms !important;
   }
