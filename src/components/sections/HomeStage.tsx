@@ -16,6 +16,7 @@ import { setDocumentTheme, setRootCssVar } from "@/hooks/useScrollCssVars";
 import { useScrollVelocity } from "@/hooks/useScrollVelocity";
 import { easeOutBack, smoothstep } from "@/lib/spring";
 import { foley } from "@/lib/foleyAudio";
+import { BrandSwitchboard } from "./BrandSwitchboard";
 
 // Desktop HomeStage scroll phase allocation (across 820vh scrollable runway)
 const HERO_SCRUB_END = 0.36;
@@ -557,49 +558,27 @@ export function HomeStage() {
             </div>
           </div>
 
-          {/* Center Monochrome Logo Gallery (One Clean Group of 5 at a Time) */}
-          <div className="page-gutter flex flex-1 flex-col justify-center gap-10 py-10 md:gap-16 md:py-8">
-            <p
-              key={`${currentBrandGroup.id}-caption`}
-              className={`max-w-[54ch] text-[15px] leading-[1.55] text-[#111216]/60 md:text-[18px] ${
-                animateLogos ? "l7-brand-logo-enter" : ""
-              }`}
-            >
-              {currentBrandGroup.caption}
-            </p>
+          {/* Center Monochrome Interactive Brand Switchboard (5 Clickable Marks per Group) */}
+          <div className="page-gutter flex flex-1 flex-col justify-center gap-8 py-8 md:gap-12 md:py-6">
+            <div className="flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
+              <p
+                key={`${currentBrandGroup.id}-caption`}
+                className={`max-w-[54ch] text-[15px] leading-[1.55] text-[#111216]/60 md:text-[18px] ${
+                  animateLogos ? "l7-brand-logo-enter" : ""
+                }`}
+              >
+                {currentBrandGroup.caption}
+              </p>
 
-            <div
-              key={currentBrandGroup.id}
-              data-brands-group={currentBrandGroup.id}
-              className="grid grid-cols-2 items-center justify-items-center gap-x-8 gap-y-12 sm:grid-cols-3 md:grid-cols-5 md:gap-x-10"
-            >
-              {currentBrandGroup.brands.map((brand, idx) => (
-                <div
-                  key={brand.id}
-                  style={
-                    animateLogos
-                      ? { animationDelay: `${idx * 55}ms` }
-                      : undefined
-                  }
-                  className={`flex min-h-[76px] w-full items-center justify-center last:col-span-2 sm:last:col-span-1 md:min-h-[92px] ${
-                    animateLogos ? "l7-brand-logo-enter" : ""
-                  }`}
-                >
-                  <img
-                    src={brand.logoSrc}
-                    alt={brand.name}
-                    title={brand.name}
-                    draggable={false}
-                    style={
-                      {
-                        "--logo-h": `${brand.displayHeight}px`,
-                      } as React.CSSProperties
-                    }
-                    className="l7-brand-logo-img w-auto max-w-[165px] select-none object-contain opacity-85 transition-[opacity,transform] duration-300 hover:scale-[1.04] hover:opacity-100 md:max-w-[205px]"
-                  />
-                </div>
-              ))}
+              <p className="font-mono text-[10.5px] uppercase tracking-[0.16em] text-[#111216]/42">
+                Click any mark to inspect
+              </p>
             </div>
+
+            <BrandSwitchboard
+              group={currentBrandGroup}
+              animateLogos={animateLogos}
+            />
           </div>
 
           {/* Bottom Architectural Group Switcher & Progress Hairline */}
@@ -618,7 +597,10 @@ export function HomeStage() {
                       type="button"
                       role="tab"
                       aria-selected={isActive}
-                      onClick={() => selectBrandGroup(idx)}
+                      onClick={() => {
+                        foley.playSpringPop(0.92 + idx * 0.06);
+                        selectBrandGroup(idx);
+                      }}
                       className={`group/tab relative cursor-pointer pb-2 text-left text-[12px] font-semibold uppercase tracking-[0.14em] transition-colors duration-200 md:text-[13px] ${
                         isActive
                           ? "text-[var(--color-obsidian)]"
@@ -664,7 +646,10 @@ export function HomeStage() {
                 <button
                   type="button"
                   disabled={activeBrandIdx === 0}
-                  onClick={() => selectBrandGroup(activeBrandIdx - 1)}
+                  onClick={() => {
+                    foley.playSpringPop(0.94);
+                    selectBrandGroup(activeBrandIdx - 1);
+                  }}
                   className="cursor-pointer text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-obsidian)] transition-opacity disabled:cursor-default disabled:opacity-25"
                 >
                   ← Prev
@@ -672,7 +657,10 @@ export function HomeStage() {
                 <button
                   type="button"
                   disabled={activeBrandIdx === BRAND_SHOWCASE_GROUPS.length - 1}
-                  onClick={() => selectBrandGroup(activeBrandIdx + 1)}
+                  onClick={() => {
+                    foley.playSpringPop(1.06);
+                    selectBrandGroup(activeBrandIdx + 1);
+                  }}
                   className="cursor-pointer text-[12px] font-semibold uppercase tracking-[0.16em] text-[var(--color-red-pantone)] transition-opacity disabled:cursor-default disabled:opacity-25"
                 >
                   Next →
